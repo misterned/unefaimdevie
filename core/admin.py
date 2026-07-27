@@ -1,21 +1,16 @@
-
-from django.contrib import admin
-from .models_email import EmailSubscriber
-
-# Gestion des abonnés email dans l'admin
-@admin.register(EmailSubscriber)
-class EmailSubscriberAdmin(admin.ModelAdmin):
-    list_display = ("email", "subscribed", "created_at")
-    list_filter = ("subscribed", "created_at")
-    search_fields = ("email",)
 """
 Configuration de l'interface d'administration Django pour les modèles principaux.
 """
+import logging
+
 from django import forms
 from django.contrib import admin
 
 from .forms import QuillWidget
 from .models import Advertisement, Comment, Post
+from .models_email import EmailSubscriber
+
+_log = logging.getLogger(__name__)
 
 
 class PostAdminForm(forms.ModelForm):
@@ -47,8 +42,6 @@ class PostAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         """Notifie les abonnés email lors du passage brouillon → publié."""
-        import logging
-        _log = logging.getLogger(__name__)
         old_status = Post.objects.filter(pk=obj.pk).values_list("status", flat=True).first() if change else None
         super().save_model(request, obj, form, change)
         if obj.status == Post.Status.PUBLISHED and old_status != Post.Status.PUBLISHED:
@@ -80,3 +73,10 @@ class AdvertisementAdmin(admin.ModelAdmin):
     list_editable = ["featured", "status"]
     list_filter = ("featured", "status", "created_at")
     search_fields = ("title", "merchant", "text")
+
+
+@admin.register(EmailSubscriber)
+class EmailSubscriberAdmin(admin.ModelAdmin):
+    list_display = ("email", "subscribed", "created_at")
+    list_filter = ("subscribed", "created_at")
+    search_fields = ("email",)
