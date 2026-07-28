@@ -39,6 +39,29 @@ class PostAdmin(admin.ModelAdmin):
     search_fields = ("title", "body", "category")
     list_filter = ("status", "category", "created_at")
     prepopulated_fields = {"slug": ("title",)}
+    actions = ["envoyer_notification"]
+
+    @admin.action(description="Envoyer la notification email aux abonnés")
+    def envoyer_notification(self, request, queryset):
+        from core.notify import notify_new_post
+        from django.contrib import messages as dj_messages
+        sent, skipped, errors = 0, 0, 0
+        for post in queryset:
+            if post.status != Post.Status.PUBLISHED:
+                skipped += 1
+                continue
+            try:
+                notify_new_post(post)
+                sent += 1
+            except Exception as e:
+                _log.error("Erreur notify_new_post (action admin) : %s", e, exc_info=True)
+                errors += 1
+        if sent:
+            self.message_user(request, f"Notification envoyée pour {sent} article(s).", dj_messages.SUCCESS)
+        if skipped:
+            self.message_user(request, f"{skipped} article(s) ignoré(s) (non publié).", dj_messages.WARNING)
+        if errors:
+            self.message_user(request, f"{errors} erreur(s) — vérifier les logs.", dj_messages.ERROR)
 
     def save_model(self, request, obj, form, change):
         """Notifie les abonnés email lors du passage brouillon → publié."""
