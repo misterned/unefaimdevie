@@ -1,0 +1,85 @@
+# Une faim de vie au Croisic — Carte du projet
+
+Ce document récapitule **tous les services utilisés**, comment ils sont reliés et où se connecter.
+Il ne contient **aucun secret** : seulement des noms de variables et de comptes.
+
+Dernière mise à jour : 01/12/2026.
+
+## 1. Vue d'ensemble
+
+```
+                         ┌──────────────────────────┐
+  Visiteur ──► DNS OVH ──►  Azure App Service       │──► Base de données (PostgreSQL ou SQLite /home)
+  (navigateur)  (ns14.ovh.net)│  "unefaimdevie"     │──► Azure Blob Storage (images, vidéos, notebooks)
+                         │  Django + gunicorn       │──► Brevo SMTP (emails « nouvel article »)
+                         └──────────▲───────────────┘
+                                    │ déploiement à chaque push sur main
+  Stéphane ──► git push ──► GitHub (misterned/unefaimdevie) ──► GitHub Actions
+                                                            (CI + déploiement Azure)
+
+  Navigateur ──► Azure Application Insights (temps de chargement, live metrics)
+  Navigateur ──► Google Fonts, CDN Bootstrap, CDN Quill.js
+```
+
+## 2. Les services, un par un
+
+| Service | À quoi il sert | Où se connecter | Dans le code |
+|---|---|---|---|
+| **GitHub** — dépôt `misterned/unefaimdevie` | Code source, historique, GitHub Actions (CI + déploiement) | github.com | `.github/workflows/` |
+| **Azure App Service** — app `unefaimdevie` (région France Central, Linux, Python) | Héberge le site Django | portal.azure.com → App Services | `deploy/azure/startup.sh`, `Procfile` |
+| **Azure Blob Storage** — compte `unefaimdeviemedia`, conteneur `media` | Stocke les fichiers envoyés (images d'articles, publicités, vidéos, notebooks) | portal.azure.com → Comptes de stockage | `croisicwebzine/settings.py` (django-storages) |
+| **Azure Application Insights** | Mesures : temps de chargement des pages côté navigateur, live metrics | portal.azure.com → Application Insights | `core/templates/base.html` (script JS) |
+| **Base de données** | Articles, commentaires, publicités, abonnés | Azure (App Settings → `DATABASE_URL`) | `croisicwebzine/settings.py` |
+| **OVH** | Nom de domaine `unefaimdevie.fr` et ses DNS (`ns14.ovh.net` / `dns14.ovh.net`). Un ancien hébergement mutualisé existe peut-être encore | ovh.com → Espace client → Domaines | `deploy/ovh/`, `.github/workflows/deploy-ovh.yml` |
+| **Brevo** (ex-Sendinblue) | Envoi des emails aux abonnés quand un article est publié (`smtp-relay.brevo.com`, port 587) | app.brevo.com → SMTP & API | `core/notify.py`, `croisicwebzine/settings.py` |
+| Yahoo Mail (ancien) | Ancien serveur SMTP, remplacé par Brevo en mai 2026 | — | historique git uniquement |
+| Google Fonts | Polices DM Serif Display et Lora | — | `core/templates/base.html` |
+| Bootstrap 5 (CDN) | Mise en page | — | `core/templates/base.html` |
+| Quill.js 1.3.7 (CDN) | Éditeur de texte enrichi des articles et publicités | — | `core/forms.py`, `core/static/core/js/quill-init.js` |
+
+### État DNS constaté le 01/12/2026
+
+| Nom | Pointe vers | Résultat |
+|---|---|---|
+| `unefaimdevie.fr` | `20.111.1.6` (Azure) | OK, site servi par gunicorn en HTTPS |
+| `www.unefaimdevie.fr` | `213.186.33.5` (hébergement OVH) | **Ne répond pas** — à corriger (CNAME vers Azure) |
+
+## 3. Déploiement
+
+1. `git push` sur `main`.
+2. GitHub Actions lance en parallèle :
+   - `ci.yml` : `manage.py check`, migrations, tests ;
+   - `main_unefaimdevie.yml` : construit le paquet, le déploie sur Azure (profil de publication), puis vérifie que la page d'accueil répond.
+3. Au démarrage, Azure exécute `deploy/azure/startup.sh` : `collectstatic`, `migrate`, puis gunicorn.
+
+Déploiement OVH : workflow manuel `deploy-ovh.yml` (rsync), probablement plus utilisé.
+
+## 4. Secrets GitHub (Settings → Secrets and variables → Actions)
+
+| Secret | Utilisé par |
+|---|---|
+| `AZURE_WEBAPP_PUBLISH_PROFILE` | déploiement Azure |
+| `OVH_SSH_KEY`, `OVH_HOST`, `OVH_USER`, `OVH_PATH` | déploiement OVH (manuel) |
+
+## 5. Variables d'environnement (Azure → App Service → Variables d'environnement)
+
+| Variable | Rôle |
+|---|---|
+| `DJANGO_SECRET_KEY` | clé secrète Django (obligatoire en prod) |
+| `DEBUG` | doit valoir `False` en prod |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | domaines supplémentaires autorisés |
+| `DATABASE_URL` (ou `POSTGRES_*`) | base PostgreSQL ; si absente → SQLite dans `/home/site/wwwroot` |
+| `USE_AZURE_BLOB_MEDIA`, `AZURE_STORAGE_ACCOUNT_NAME`, `AZURE_STORAGE_CONTAINER`, `AZURE_STORAGE_CONNECTION_STRING` (ou `AZURE_STORAGE_ACCOUNT_KEY`), `AZURE_STORAGE_CUSTOM_DOMAIN` | stockage des médias |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | Application Insights |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | envoi d'emails via Brevo |
+| `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | sécurité HTTPS |
+| `WEB_CONCURRENCY` | nombre de workers gunicorn (optionnel) |
+
+## 6. Checklist « où me connecter »
+
+- [ ] GitHub — dépôt `misterned/unefaimdevie`
+- [ ] Azure — portal.azure.com (abonnement « Azure subscription 1 »)
+- [ ] OVH — espace client (domaine `unefaimdevie.fr`)
+- [ ] Brevo — app.brevo.com (clé SMTP)
+- [ ] Admin Django — https://unefaimdevie.fr/admin/
+- [ ] Espace animateur — https://unefaimdevie.fr/espace-animateur/connexion/

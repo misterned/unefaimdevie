@@ -1,6 +1,8 @@
 # Une faim de vie au Croisic
 
-Application Django de journal/webzine culturel local pour les habitants du Croisic.
+Application Django de journal/webzine culturel local pour les habitants du Croisic, en ligne sur https://unefaimdevie.fr.
+
+> Carte de tous les services utilisés (GitHub, Azure, OVH, Brevo…) : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## 1) Fonctionnalités couvertes
 
@@ -11,6 +13,8 @@ Application Django de journal/webzine culturel local pour les habitants du Crois
   - notebook Python (HTML pré-généré)
   - rapport Power BI (embed iframe)
   - vidéo (URL ou upload)
+- Éditeur de texte enrichi (Quill.js)
+- Abonnement email : les abonnés reçoivent un email (via Brevo) à chaque article publié
 
 ## 2) Stack technique
 
