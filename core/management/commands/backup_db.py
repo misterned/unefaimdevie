@@ -30,7 +30,10 @@ def _container_client():
     if conn:
         service = BlobServiceClient.from_connection_string(conn)
     else:
-        account = os.environ.get("AZURE_STORAGE_ACCOUNT_NAME", "").strip()
+        account = (
+            os.environ.get("AZURE_STORAGE_ACCOUNT_NAME", "")
+            or os.environ.get("AZURE_ACCOUNT_NAME", "")  # ancien nom, comme settings.py
+        ).strip()
         key = os.environ.get("AZURE_STORAGE_ACCOUNT_KEY", "").strip()
         if not (account and key):
             raise CommandError("Identifiants Azure Storage absents (connection string ou clé).")
