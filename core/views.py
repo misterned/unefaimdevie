@@ -10,7 +10,7 @@ from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import AdvertisementForm, CommentForm, PostForm
-from .models import Advertisement, Comment, Post
+from .models import Advertisement, Comment, Post, Rubrique
 from .services import (
     can_manage_post,
     can_moderate_comment,
@@ -39,6 +39,7 @@ class HomeView(ListView):
         context = super().get_context_data(**kwargs)
         posts = list(
             Post.objects.filter(status=Post.Status.PUBLISHED)
+            .select_related("category")
             .order_by("-created_at")[:9]
         )
         context["hero_post"] = posts[0] if posts else None
@@ -50,13 +51,6 @@ class HomeView(ListView):
         return context
 
 
-GROUPS = {
-    "vie-locale": ["Météo", "Travaux", "Santé", "Conseil municipal", "Sport", "Faune"],
-    "culture": ["Peinture", "Sculpture", "Lecture", "Cinéma", "Histoire", "Théâtre", "Conférence", "Musique", "SNSM", "Gogo"],
-    "mer": ["Voile", "Pêche", "Chantier naval"],
-}
-
-
 class PostListView(ListView):
     """Vue liste des posts publiés, avec filtrage par catégorie."""
     model = Post
@@ -65,21 +59,23 @@ class PostListView(ListView):
     paginate_by = 9
 
     def get_queryset(self):
-        qs = Post.objects.filter(status=Post.Status.PUBLISHED)
-        groupe = self.request.GET.get("groupe")
-        categorie = self.request.GET.get("categorie")
-        if groupe in GROUPS:
-            qs = qs.filter(category__in=GROUPS[groupe])
+        qs = Post.objects.filter(status=Post.Status.PUBLISHED).select_related("category")
+        self.rubrique = Rubrique.objects.filter(slug=self.request.GET.get("groupe", "")).first()
+        categorie = self.request.GET.get("categorie", "").strip()
+        if self.rubrique:
+            qs = qs.filter(category__rubrique=self.rubrique)
         if categorie:
-            qs = qs.filter(category__iexact=categorie)
+            qs = qs.filter(category__nom__iexact=categorie)
         return qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        groupe = self.request.GET.get("groupe", "")
         context["current_category"] = self.request.GET.get("categorie", "")
-        context["current_group"] = groupe
-        context["group_categories"] = GROUPS.get(groupe, [])
+        context["current_group"] = self.rubrique.slug if self.rubrique else ""
+        context["current_rubrique"] = self.rubrique
+        context["group_categories"] = (
+            list(self.rubrique.categories.all()) if self.rubrique else []
+        )
         return context
 
 

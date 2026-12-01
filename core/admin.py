@@ -5,9 +5,10 @@ import logging
 
 from django import forms
 from django.contrib import admin
+from django.db.models import Count
 
 from .forms import QuillWidget
-from .models import Advertisement, Comment, Post
+from .models import Advertisement, Categorie, Comment, Post, Rubrique
 from .models_email import EmailSubscriber
 
 _log = logging.getLogger(__name__)
@@ -31,13 +32,44 @@ class AdvertisementAdminForm(forms.ModelForm):
         }
 
 
+class CategorieInline(admin.TabularInline):
+    model = Categorie
+    fields = ("nom", "ordre")
+    extra = 1
+
+
+@admin.register(Rubrique)
+class RubriqueAdmin(admin.ModelAdmin):
+    """Rubriques du menu, avec leurs catégories modifiables sur la même page."""
+    list_display = ("nom", "slug", "ordre", "dans_menu")
+    list_editable = ("ordre", "dans_menu")
+    prepopulated_fields = {"slug": ("nom",)}
+    inlines = [CategorieInline]
+
+
+@admin.register(Categorie)
+class CategorieAdmin(admin.ModelAdmin):
+    list_display = ("nom", "rubrique", "ordre", "nb_articles")
+    list_editable = ("rubrique", "ordre")
+    list_filter = ("rubrique",)
+    search_fields = ("nom",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_nb_articles=Count("posts"))
+
+    @admin.display(description="Articles", ordering="_nb_articles")
+    def nb_articles(self, obj):
+        return obj._nb_articles
+
+
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
     """Admin pour le modèle Post."""
     form = PostAdminForm
     list_display = ("title", "author", "category", "status", "created_at")
-    search_fields = ("title", "body", "category")
-    list_filter = ("status", "category", "created_at")
+    search_fields = ("title", "body", "category__nom")
+    list_filter = ("status", "category__rubrique", "category", "created_at")
+    list_select_related = ("author", "category")
     prepopulated_fields = {"slug": ("title",)}
     actions = ["envoyer_notification"]
 

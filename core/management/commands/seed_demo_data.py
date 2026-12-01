@@ -1,9 +1,10 @@
+import json
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.core.management import BaseCommand, call_command
 
-from core.models import Comment, Post
+from core.models import Categorie, Comment, Post
 from core.services import ensure_animateur_group
 
 
@@ -33,6 +34,10 @@ class Command(BaseCommand):
 
         fixture_path = Path("core/fixtures/demo_seed.json")
         if fixture_path.exists():
+            # Les articles de la fixture référencent leur catégorie par son nom.
+            for entry in json.loads(fixture_path.read_text(encoding="utf-8")):
+                if entry["model"] == "core.post" and entry["fields"].get("category"):
+                    Categorie.objects.get_or_create(nom=entry["fields"]["category"][0])
             call_command("loaddata", str(fixture_path), verbosity=0)
             self.stdout.write(self.style.SUCCESS("Fixture demo_seed.json chargée."))
 

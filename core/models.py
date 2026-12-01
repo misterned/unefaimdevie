@@ -14,6 +14,59 @@ from .sanitize import clean_ad_html, clean_post_html, clean_powerbi_embed
 from .services import get_user_identifier
 
 
+class Rubrique(models.Model):
+    """Grande rubrique du menu (Vie locale, Culture, Mer…)."""
+
+    nom = models.CharField(max_length=60, unique=True)
+    slug = models.SlugField(
+        max_length=70, unique=True, help_text="Utilisé dans l'adresse : ?groupe=<slug>"
+    )
+    ordre = models.PositiveSmallIntegerField(default=0, help_text="Position dans le menu")
+    dans_menu = models.BooleanField("Afficher dans le menu", default=True)
+
+    class Meta:
+        ordering = ["ordre", "nom"]
+
+    def __str__(self):
+        return self.nom
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.nom)
+        super().save(*args, **kwargs)
+
+
+class CategorieManager(models.Manager):
+    def get_by_natural_key(self, nom):
+        return self.get(nom=nom)
+
+
+class Categorie(models.Model):
+    """Catégorie d'article (Météo, Peinture, Voile…), rattachée à une rubrique."""
+
+    nom = models.CharField(max_length=80, unique=True)
+    rubrique = models.ForeignKey(
+        Rubrique,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="categories",
+    )
+    ordre = models.PositiveSmallIntegerField(default=0)
+
+    objects = CategorieManager()
+
+    class Meta:
+        ordering = ["rubrique__ordre", "ordre", "nom"]
+        verbose_name = "catégorie"
+
+    def __str__(self):
+        return self.nom
+
+    def natural_key(self):
+        return (self.nom,)
+
+
 class Post(models.Model):
     """Modèle représentant un article/post du site."""
     class Status(models.TextChoices):
@@ -29,7 +82,13 @@ class Post(models.Model):
     )
     body = models.TextField("Corps")
     image = models.ImageField(upload_to="posts/images/", blank=True, null=True)
-    category = models.CharField("Catégorie", max_length=80)
+    category = models.ForeignKey(
+        Categorie,
+        verbose_name="Catégorie",
+        on_delete=models.PROTECT,
+        null=True,
+        related_name="posts",
+    )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT)
     notebook_html = models.FileField(
         upload_to="posts/notebooks/",

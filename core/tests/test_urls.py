@@ -1,5 +1,7 @@
 from django.urls import resolve, reverse
+
 from core.views import HomeView, PostListView
+
 
 def test_home_url_resolves():
     path = reverse("home")

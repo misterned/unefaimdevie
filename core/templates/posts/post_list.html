@@ -12,7 +12,7 @@
   <!-- Titre de rubrique -->
   <div class="lo-section-header">
     <span class="lo-section-header__label">
-      {% if current_category %}{{ current_category }}{% elif current_group == 'vie-locale' %}Vie locale{% elif current_group == 'culture' %}Culture{% elif current_group == 'mer' %}Mer{% else %}Tous les articles{% endif %}
+      {% if current_category %}{{ current_category }}{% elif current_rubrique %}{{ current_rubrique.nom }}{% else %}Tous les articles{% endif %}
     </span>
     <div class="lo-section-header__rule"></div>
     {% if current_category %}
@@ -24,10 +24,10 @@
   {% if group_categories %}
   <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:32px;">
     {% for cat in group_categories %}
-      <a href="?groupe={{ current_group }}&categorie={{ cat }}"
+      <a href="?groupe={{ current_group }}&categorie={{ cat.nom|urlencode }}"
          style="padding:6px 14px; border-radius:20px; font-size:13px; text-decoration:none; font-family:var(--lo-font-body); letter-spacing:0.05em;
-                {% if current_category == cat %}background:var(--lo-terra); color:white;{% else %}background:var(--lo-sand); color:var(--lo-ink);{% endif %}">
-        {{ cat }}
+                {% if current_category|lower == cat.nom|lower %}background:var(--lo-terra); color:white;{% else %}background:var(--lo-sand); color:var(--lo-ink);{% endif %}">
+        {{ cat.nom }}
       </a>
     {% endfor %}
   </div>

@@ -5,13 +5,14 @@ from django.core import mail
 from core.models import Post
 from core.models_email import EmailSubscriber
 from core.notify import notify_new_post
+from core.tests.helpers import cat
 
 
 @pytest.mark.django_db
 def test_notify_sends_one_email_per_subscriber(settings):
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     user = get_user_model().objects.create_user("auteur", password="x")
-    post = Post.objects.create(title="Fête <du> port", body="b", category="Culture", author=user)
+    post = Post.objects.create(title="Fête <du> port", body="b", category=cat("Culture"), author=user)
     EmailSubscriber.objects.create(email="a@example.com")
     EmailSubscriber.objects.create(email="b@example.com")
     EmailSubscriber.objects.create(email="c@example.com", subscribed=False)

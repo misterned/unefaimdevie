@@ -1,7 +1,7 @@
 """
 Sauvegarde de la base SQLite vers un conteneur Azure Blob PRIVÉ (ou un dossier local).
 
-    python manage.py backup_db                 # vers Azure (conteneur AZURE_BACKUP_CONTAINER, défaut « backups »)
+    python manage.py backup_db                 # vers Azure (conteneur AZURE_BACKUP_CONTAINER)
     python manage.py backup_db --local backups # vers un dossier local
     python manage.py backup_db --keep 30       # nombre de sauvegardes conservées (défaut 30)
 

@@ -1,9 +1,12 @@
 import pytest
-from django.urls import reverse
-from django.test import Client
 from django.contrib.auth import get_user_model
-from core.models import Post, Advertisement, Comment
+from django.test import Client
+from django.urls import reverse
+
+from core.models import Advertisement, Comment, Post
 from core.services import ensure_animateur_group
+from core.tests.helpers import cat
+
 
 @pytest.mark.django_db
 def test_home_view_featured_ad():
@@ -20,7 +23,7 @@ def test_post_detail_view_with_comment_and_edit():
     group = ensure_animateur_group()
     user.groups.add(group)
     user.save()
-    post = Post.objects.create(title="T", slug="t", author=user, body="B", category="C", status=Post.Status.PUBLISHED)
+    post = Post.objects.create(title="T", slug="t", author=user, body="B", category=cat("C"), status=Post.Status.PUBLISHED)
     comment = Comment.objects.create(post=post, author=user, content="ok", status=Comment.Status.APPROVED)
     client = Client()
     client.force_login(user)
@@ -33,8 +36,8 @@ def test_post_detail_view_with_comment_and_edit():
 @pytest.mark.django_db
 def test_post_list_view_only_published():
     user = get_user_model().objects.create(username="author2")
-    Post.objects.create(title="T1", slug="t1", author=user, body="B", category="C", status=Post.Status.DRAFT)
-    Post.objects.create(title="T2", slug="t2", author=user, body="B", category="C", status=Post.Status.PUBLISHED)
+    Post.objects.create(title="T1", slug="t1", author=user, body="B", category=cat("C"), status=Post.Status.DRAFT)
+    Post.objects.create(title="T2", slug="t2", author=user, body="B", category=cat("C"), status=Post.Status.PUBLISHED)
     client = Client()
     url = reverse("post-list")
     response = client.get(url)
@@ -50,7 +53,7 @@ def test_post_list_view_filters_by_group_and_category():
         slug="faune-visible",
         author=user,
         body="B",
-        category="Faune",
+        category=cat("Faune"),
         status=Post.Status.PUBLISHED,
     )
     Post.objects.create(
@@ -58,7 +61,7 @@ def test_post_list_view_filters_by_group_and_category():
         slug="meteo-cachee",
         author=user,
         body="B",
-        category="Météo",
+        category=cat("Météo"),
         status=Post.Status.PUBLISHED,
     )
 
@@ -79,7 +82,7 @@ def test_post_list_view_vie_locale_group_includes_faune():
         slug="faune-groupe",
         author=user,
         body="B",
-        category="Faune",
+        category=cat("Faune"),
         status=Post.Status.PUBLISHED,
     )
 

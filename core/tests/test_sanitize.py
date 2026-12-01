@@ -4,6 +4,7 @@ from django.template import Context, Template
 
 from core.models import Advertisement, Post
 from core.sanitize import clean_ad_html, clean_post_html, clean_powerbi_embed
+from core.tests.helpers import cat
 
 
 def test_ad_html_strips_scripts_and_events():
@@ -46,7 +47,7 @@ def test_models_sanitize_on_save():
     assert ad.text == "<p>ok</p>"
     user = get_user_model().objects.create_user("auteur", password="x")
     post = Post.objects.create(
-        title="t", body='<p onmouseover="x()">ok</p>', category="Culture", author=user
+        title="t", body='<p onmouseover="x()">ok</p>', category=cat("Culture"), author=user
     )
     assert post.body == "<p>ok</p>"
 

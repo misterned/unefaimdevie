@@ -59,6 +59,14 @@
 - Dispose de toutes les permissions via `/admin/`.
 - Peut gérer utilisateurs, groupes, contenus et modération globale.
 
+### Gérer les rubriques et catégories (menu du site)
+1. Aller dans `/admin/` → **Rubriques** (Vie locale, Culture, Mer…).
+2. Ouvrir une rubrique : ses catégories sont listées en bas de page. Ajouter une ligne pour créer une catégorie, régler l'**ordre** d'affichage, puis **Enregistrer**.
+3. Une nouvelle rubrique apparaît dans le menu du site (décocher **Afficher dans le menu** pour la masquer).
+4. Depuis un article, le bouton **+** à côté du champ Catégorie crée une catégorie sans quitter la page.
+5. **Catégories** liste toutes les catégories et leur nombre d'articles ; une catégorie sans rubrique n'apparaît dans aucun filtre de rubrique : lui en attribuer une.
+6. Une catégorie utilisée par des articles ne peut pas être supprimée (changer d'abord la catégorie des articles).
+
 ## Compte de démonstration (seed)
 
 Après exécution de `python manage.py seed_demo_data` :

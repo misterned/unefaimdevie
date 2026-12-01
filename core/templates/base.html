@@ -43,36 +43,14 @@
         <ul class="lo-header__nav">
             <li><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Accueil</a></li>
             <li><span class="lo-header__nav-sep"></span></li>
-            <li><a href="{% url 'post-list' %}?groupe=vie-locale" {% if request.GET.groupe == 'vie-locale' %}class="active"{% endif %}>Vie locale</a></li>
-            <ul class="lo-header__submenu">
-              <li><a href="{% url 'post-list' %}?groupe=vie-locale&categorie=Météo">Météo</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=vie-locale&categorie=Travaux">Travaux</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=vie-locale&categorie=Santé">Santé</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=vie-locale&categorie=Conseil municipal">Conseil municipal</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=vie-locale&categorie=Sport">Sport</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=vie-locale&categorie=Faune">Faune</a></li>
-            </ul>
+            {% for rubrique in nav_rubriques %}
+            <li><a href="{% url 'post-list' %}?groupe={{ rubrique.slug }}" {% if request.GET.groupe == rubrique.slug %}class="active"{% endif %}>{{ rubrique.nom }}</a></li>
             <li><span class="lo-header__nav-sep"></span></li>
-            <li><a href="{% url 'post-list' %}?groupe=culture" {% if request.GET.groupe == 'culture' %}class="active"{% endif %}>Culture</a></li>
-            <li><span class="lo-header__nav-sep"></span></li>
-            <li><a href="{% url 'post-list' %}?groupe=mer" {% if request.GET.groupe == 'mer' %}class="active"{% endif %}>Mer</a></li>
-            <li><span class="lo-header__nav-sep"></span></li>
+            {% endfor %}
             <li><a href="{% url 'post-list' %}" {% if request.resolver_match.url_name == 'post-list' and not request.GET.categorie %}class="active"{% endif %}>Tous les articles</a></li>
             <li><span class="lo-header__nav-sep"></span></li>
             <li><a href="{% url 'ad-list' %}" {% if request.resolver_match.url_name == 'ad-list' %}class="active"{% endif %}>Publicités</a></li>
         </ul>
-          <ul class="lo-header__submenu">
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Peinture">Peinture</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Sculpture">Sculpture</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Lecture">Lecture</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Cinéma">Cinéma</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Histoire">Histoire</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Théâtre">Théâtre</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Conférence">Conférence</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Musique">Musique</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=SNSM">SNSM</a></li>
-              <li><a href="{% url 'post-list' %}?groupe=culture&categorie=Gogo">Gogo</a></li>
-          </ul>
       </nav>
 
         <div class="lo-header__tagline">

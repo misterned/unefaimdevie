@@ -1,8 +1,10 @@
 import pytest
-from django.urls import reverse
-from django.test import Client
-from core.models import Post
 from django.contrib.auth import get_user_model
+from django.test import Client
+from django.urls import reverse
+
+from core.models import Post
+
 
 @pytest.mark.django_db
 def test_home_view_status_code():
