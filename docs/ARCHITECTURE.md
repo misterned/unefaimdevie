@@ -9,7 +9,7 @@ Dernière mise à jour : 01/12/2026.
 
 ```
                          ┌──────────────────────────┐
-  Visiteur ──► DNS OVH ──►  Azure App Service       │──► Base de données (PostgreSQL ou SQLite /home)
+  Visiteur ──► DNS OVH ──►  Azure App Service       │──► Base SQLite (/home/site/wwwroot/db.sqlite3)
   (navigateur)  (ns14.ovh.net)│  "unefaimdevie"     │──► Azure Blob Storage (images, vidéos, notebooks)
                          │  Django + gunicorn       │──► Brevo SMTP (emails « nouvel article »)
                          └──────────▲───────────────┘
@@ -29,7 +29,8 @@ Dernière mise à jour : 01/12/2026.
 | **Azure App Service** — app `unefaimdevie` (région France Central, Linux, Python) | Héberge le site Django | portal.azure.com → App Services | `deploy/azure/startup.sh`, `Procfile` |
 | **Azure Blob Storage** — compte `unefaimdeviemedia`, conteneur `media` | Stocke les fichiers envoyés (images d'articles, publicités, vidéos, notebooks) | portal.azure.com → Comptes de stockage | `croisicwebzine/settings.py` (django-storages) |
 | **Azure Application Insights** | Mesures : temps de chargement des pages côté navigateur, live metrics | portal.azure.com → Application Insights | `core/templates/base.html` (script JS) |
-| **Base de données** | Articles, commentaires, publicités, abonnés | Azure (App Settings → `DATABASE_URL`) | `croisicwebzine/settings.py` |
+| **Base de données SQLite** (pas de `DATABASE_URL` en prod) | Articles, commentaires, publicités, abonnés. Fichier `/home/site/wwwroot/db.sqlite3` | Azure → App Service → Outils avancés (Kudu) | `croisicwebzine/settings.py` |
+| **Sauvegardes de la base** — conteneur Blob privé `backups/db/` | Copie compressée quotidienne de la base, 30 dernières conservées | portal.azure.com → compte de stockage → conteneur `backups` | `core/management/commands/backup_db.py`, `deploy/azure/startup.sh` |
 | **OVH** | Nom de domaine `unefaimdevie.fr` et ses DNS (`ns14.ovh.net` / `dns14.ovh.net`). Un ancien hébergement mutualisé existe peut-être encore | ovh.com → Espace client → Domaines | `deploy/ovh/`, `.github/workflows/deploy-ovh.yml` |
 | **Brevo** (ex-Sendinblue) | Envoi des emails aux abonnés quand un article est publié (`smtp-relay.brevo.com`, port 587) | app.brevo.com → SMTP & API | `core/notify.py`, `croisicwebzine/settings.py` |
 | Yahoo Mail (ancien) | Ancien serveur SMTP, remplacé par Brevo en mai 2026 | — | historique git uniquement |
@@ -50,7 +51,7 @@ Dernière mise à jour : 01/12/2026.
 2. GitHub Actions lance en parallèle :
    - `ci.yml` : `manage.py check`, migrations, tests ;
    - `main_unefaimdevie.yml` : construit le paquet, le déploie sur Azure (profil de publication), puis vérifie que la page d'accueil répond.
-3. Au démarrage, Azure exécute `deploy/azure/startup.sh` : `collectstatic`, `migrate`, puis gunicorn.
+3. Au démarrage, Azure exécute `deploy/azure/startup.sh` (commande de démarrage configurée dans Azure) : `pip install -r requirements.txt` (car `SCM_DO_BUILD_DURING_DEPLOYMENT=false`), `collectstatic`, `migrate`, lancement de la sauvegarde quotidienne, puis gunicorn.
 
 Déploiement OVH : workflow manuel `deploy-ovh.yml` (rsync), probablement plus utilisé.
 
@@ -74,6 +75,8 @@ Déploiement OVH : workflow manuel `deploy-ovh.yml` (rsync), probablement plus u
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | envoi d'emails via Brevo |
 | `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | sécurité HTTPS |
 | `WEB_CONCURRENCY` | nombre de workers gunicorn (optionnel) |
+| `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` : Azure ne construit rien, les dépendances sont installées par `startup.sh` |
+| `AZURE_BACKUP_CONTAINER`, `DB_BACKUP_ENABLED` | conteneur des sauvegardes (défaut `backups`) ; `false` pour désactiver |
 
 ## 6. Checklist « où me connecter »
 

@@ -34,6 +34,18 @@ fi
 
 "$PYTHON_BIN" manage.py collectstatic --noinput
 "$PYTHON_BIN" manage.py migrate --noinput
+
+# Sauvegarde quotidienne de la base SQLite vers Azure Blob (conteneur privé « backups ») :
+# 5 min après le démarrage, puis toutes les 24 h. Désactivable avec DB_BACKUP_ENABLED=false.
+if [ "${DB_BACKUP_ENABLED:-true}" != "false" ]; then
+	(
+		sleep 300
+		while true; do
+			"$PYTHON_BIN" manage.py backup_db || echo "[backup] échec de la sauvegarde"
+			sleep 86400
+		done
+	) &
+fi
 # Nombre de workers : WEB_CONCURRENCY si défini, sinon 2×CPU+1 (min 3, max 8)
 WORKERS=${WEB_CONCURRENCY:-$("$PYTHON_BIN" -c "import os; print(min(max(2*(os.cpu_count() or 1)+1, 3), 8))")}
 echo "[startup] gunicorn workers: ${WORKERS}"
