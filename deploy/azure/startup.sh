@@ -27,6 +27,11 @@ fi
 
 "$PYTHON_BIN" --version
 
+# SCM_DO_BUILD_DURING_DEPLOYMENT=false : Azure n'installe pas requirements.txt au déploiement.
+# On installe ici les dépendances manquantes (quasi instantané si tout est déjà présent).
+"$PYTHON_BIN" -m pip install --disable-pip-version-check -q -r requirements.txt \
+	|| echo "[startup] ATTENTION: pip install a échoué, dépendances possiblement manquantes"
+
 "$PYTHON_BIN" manage.py collectstatic --noinput
 "$PYTHON_BIN" manage.py migrate --noinput
 # Nombre de workers : WEB_CONCURRENCY si défini, sinon 2×CPU+1 (min 3, max 8)
