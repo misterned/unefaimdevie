@@ -473,6 +473,12 @@ body {
 }
 
 .lo-article__body p { margin-bottom: 22px; }
+.lo-article__body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px auto;
+}
 
 /* Lettrine */
 .lo-article__body > p:first-child::first-letter {

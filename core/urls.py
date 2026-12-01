@@ -15,8 +15,10 @@ from .views import (
 )
 
 from .urls_email import urlpatterns as email_urlpatterns
+from .views_editor import EditorImageUploadView
 
 urlpatterns = [
+    path("editeur/image/", EditorImageUploadView.as_view(), name="editor-image-upload"),
     path("posts/", PostListView.as_view(), name="post-list"),
     path("post/create/", PostCreateView.as_view(), name="post-create"),
     path("post/<int:pk>/", PostDetailView.as_view(), name="post-detail"),

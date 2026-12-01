@@ -1,4 +1,5 @@
 from django import forms
+from django.urls import reverse
 
 from .models import Advertisement, Comment, Post
 
@@ -13,6 +14,8 @@ class QuillWidget(forms.Textarea):
     def build_attrs(self, base_attrs, extra_attrs=None):
         attrs = super().build_attrs(base_attrs, extra_attrs)
         attrs['data-quill'] = self.toolbar
+        if self.toolbar == 'rich':
+            attrs['data-upload-url'] = reverse('editor-image-upload')
         return attrs
 
     class Media:
