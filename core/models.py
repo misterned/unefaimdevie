@@ -10,6 +10,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
 
+from .sanitize import clean_ad_html, clean_post_html, clean_powerbi_embed
 from .services import get_user_identifier
 
 
@@ -88,6 +89,9 @@ class Post(models.Model):
         if self.image and getattr(self.image, "name", None):
             self.image.name = self._normalize_media_name(self.image.name)
 
+        self.body = clean_post_html(self.body)
+        self.powerbi_embed_code = clean_powerbi_embed(self.powerbi_embed_code)
+
         super().save(*args, **kwargs)
 
     def clean(self):
@@ -161,6 +165,7 @@ class Advertisement(models.Model):
         return f"{self.title} ({self.merchant})"
 
     def save(self, *args, **kwargs):
+        self.text = clean_ad_html(self.text)
         if self.featured:
             Advertisement.objects.filter(featured=True).exclude(pk=self.pk).update(featured=False)
         super().save(*args, **kwargs)

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load html_clean %}
 {% load static %}
 
 {% block title %}Une faim de vie au Croisic{% endblock %}
@@ -43,7 +44,7 @@
     <div class="lo-ad-featured__body">
       <div class="lo-ad-featured__label">Recommandé par le webzine</div>
       <h2 class="lo-ad-featured__title">{{ featured_ad.title }}</h2>
-      <div class="lo-ad-featured__text">{{ featured_ad.text|safe }}</div>
+      <div class="lo-ad-featured__text">{{ featured_ad.text|clean_ad }}</div>
       <div class="lo-ad-featured__merchant">{{ featured_ad.merchant }}</div>
     </div>
   </div>

@@ -7,3 +7,4 @@ Pillow>=10.0
 django-storages>=1.14
 azure-storage-blob>=12.19
 azure-monitor-opentelemetry>=1.6
+nh3>=0.2.17

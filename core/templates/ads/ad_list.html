@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load html_clean %}
 
 {% block title %}Publicités locales — Une faim de vie{% endblock %}
 
@@ -20,7 +21,7 @@
       <div class="lo-ad-featured__body">
         <div class="lo-ad-featured__label">{{ ad.merchant }}</div>
         <h2 class="lo-ad-featured__title">{{ ad.title }}</h2>
-        <div class="lo-ad-featured__text">{{ ad.text|safe }}</div>
+        <div class="lo-ad-featured__text">{{ ad.text|clean_ad }}</div>
       </div>
     </div>
     {% empty %}
