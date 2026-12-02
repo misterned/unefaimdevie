@@ -78,6 +78,7 @@ Déploiement OVH : workflow manuel `deploy-ovh.yml` (rsync), probablement plus u
 | `WEB_CONCURRENCY` | nombre de workers gunicorn (optionnel) |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` : Azure ne construit rien, les dépendances sont installées par `startup.sh` |
 | `AZURE_BACKUP_CONTAINER`, `DB_BACKUP_ENABLED` | conteneur des sauvegardes (défaut `backups`) ; `false` pour désactiver |
+| `NOTIFICATION_ADMIN_EMAIL` | adresse qui reçoit les alertes (commentaire à modérer, nouvel abonné) ; défaut `nedelec.stephane@yahoo.fr`, vide = désactivé |
 | `ANTHROPIC_API_KEY` | clé de l'API Claude pour les résumés ; absente → la newsletter utilise le début de l'article |
 | `NEWSLETTER_JOUR`, `NEWSLETTER_HEURE`, `NEWSLETTER_ENABLED` | créneau d'envoi hebdomadaire (défaut `4` = vendredi, `18` h, heure de Paris) ; `false` pour désactiver |
 

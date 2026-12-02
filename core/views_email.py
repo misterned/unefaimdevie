@@ -3,6 +3,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_exempt
 
+from .alertes import alerter_nouvel_abonne
 from .forms_email import EmailSubscribeForm, EmailUnsubscribeForm
 from .models_email import EmailSubscriber
 from .newsletter import email_du_jeton
@@ -27,8 +28,11 @@ def email_subscribe(request):
         if form.is_valid():
             email = form.cleaned_data['email']
             sub, created = EmailSubscriber.objects.get_or_create(email=email)
+            nouvel_abonne = created or not sub.subscribed
             sub.subscribed = True
             sub.save()
+            if nouvel_abonne:  # pas d'alerte si l'adresse était déjà abonnée
+                alerter_nouvel_abonne(email)
             messages.success(request, "Vous êtes inscrit aux notifications email !")
             return redirect('home')
     else:

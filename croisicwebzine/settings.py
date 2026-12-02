@@ -321,6 +321,9 @@ EMAIL_HOST_PASSWORD = _env_str("EMAIL_HOST_PASSWORD")
 # Email expéditeur par défaut (à personnaliser)
 DEFAULT_FROM_EMAIL = _env_str("DEFAULT_FROM_EMAIL", "Webzine Une faim de vie <noreply@unefaimdevie.fr>")
 
+# Adresse qui reçoit les alertes (commentaire à modérer, nouvel abonné) ; vide = désactivé.
+NOTIFICATION_ADMIN_EMAIL = _env_str("NOTIFICATION_ADMIN_EMAIL", "nedelec.stephane@yahoo.fr")
+
 # URL du site (pour les liens dans les emails)
 SITE_URL = "https://unefaimdevie.fr"
 

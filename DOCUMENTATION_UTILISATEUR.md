@@ -61,6 +61,11 @@
 - Dispose de toutes les permissions via `/admin/`.
 - Peut gérer utilisateurs, groupes, contenus et modération globale.
 
+### Alertes par email
+- Un email est envoyé à l'administrateur (`nedelec.stephane@yahoo.fr`, réglable avec la variable Azure `NOTIFICATION_ADMIN_EMAIL`) :
+  - à chaque **commentaire déposé** (tous attendent une validation) : auteur, texte, lien vers `/moderation/comments/` ; « Répondre » écrit directement à l'auteur s'il a laissé son email ;
+  - à chaque **nouvel abonné** à la newsletter (pas pour une adresse déjà abonnée), avec le nombre total d'abonnés.
+
 ### Gérer les rubriques et catégories (menu du site)
 1. Aller dans `/admin/` → **Rubriques** (Vie locale, Culture, Mer…).
 2. Ouvrir une rubrique : ses catégories sont listées en bas de page. Ajouter une ligne pour créer une catégorie, régler l'**ordre** d'affichage, puis **Enregistrer**.

@@ -9,6 +9,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
+from .alertes import alerter_nouveau_commentaire
 from .forms import AdvertisementForm, CommentForm, PostForm
 from .models import Advertisement, Comment, Post, Rubrique
 from .search import articles_lies, rechercher
@@ -182,7 +183,9 @@ class CommentCreateView(CreateView):
             self.request,
             "Commentaire soumis. Il sera publié après validation par un modérateur."
         )
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        alerter_nouveau_commentaire(self.object)
+        return response
 
     def get_success_url(self):
         return self.article.get_absolute_url()
