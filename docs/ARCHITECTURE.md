@@ -39,12 +39,12 @@ Dernière mise à jour : 01/12/2026.
 | Bootstrap 5 (CDN) | Mise en page | — | `core/templates/base.html` |
 | Quill.js 1.3.7 (CDN) | Éditeur de texte enrichi des articles et publicités | — | `core/forms.py`, `core/static/core/js/quill-init.js` |
 
-### État DNS constaté le 01/12/2026
+### État DNS (mis à jour le 02/12/2026)
 
 | Nom | Pointe vers | Résultat |
 |---|---|---|
 | `unefaimdevie.fr` | `20.111.1.6` (Azure) | OK, site servi par gunicorn en HTTPS |
-| `www.unefaimdevie.fr` | `213.186.33.5` (hébergement OVH) | **Ne répond pas** — à corriger (CNAME vers Azure) |
+| `www.unefaimdevie.fr` | CNAME → `unefaimdevie-g4cwb3d8hsc9htb9.francecentral-01.azurewebsites.net` (+ TXT `asuid.www` pour la validation Azure) | OK : domaine personnalisé Azure avec certificat managé ; le site redirige vers `unefaimdevie.fr` (`RedirectWwwMiddleware`) |
 
 ## 3. Déploiement
 

@@ -107,6 +107,8 @@ APPLICATIONINSIGHTS_CONNECTION_STRING = _env_str("APPLICATIONINSIGHTS_CONNECTION
 MIDDLEWARE = [
     # Doit être EN PREMIER pour intercepter la sonde Azure avant ALLOWED_HOSTS
     'core.middleware.AzureHealthCheckMiddleware',
+    # www.unefaimdevie.fr → unefaimdevie.fr
+    'core.middleware.RedirectWwwMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
 
