@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cette semaine au Croisic</title>
+</head>
+<body style="margin:0;padding:0;background:#f3ede4;">
+<div style="display:none;max-height:0;overflow:hidden;">{{ articles.0.resume|truncatechars:120 }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3ede4;">
+  <tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fffdf9;border-radius:6px;overflow:hidden;">
+
+      <tr><td align="center" style="background:#211a15;padding:22px 24px;">
+        <img src="{{ logo_url }}" alt="Une faim de vie au Croisic" height="64" style="display:block;height:64px;margin:0 auto;border:0;font-family:Georgia,serif;font-size:20px;color:#fffdf9;">
+      </td></tr>
+
+      <tr><td style="padding:26px 32px 4px;font-family:Georgia,'Times New Roman',serif;">
+        <p style="margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8d4e2a;">La lettre du {{ date }}</p>
+        <p style="margin:6px 0 0;font-size:17px;line-height:1.5;color:#3a2f27;">
+          {% if articles|length == 1 %}Un nouvel article cette semaine sur <em>Une faim de vie au Croisic</em>.{% else %}{{ articles|length }} nouveaux articles cette semaine sur <em>Une faim de vie au Croisic</em>.{% endif %}
+        </p>
+      </td></tr>
+
+      {% for article in articles %}
+      <tr><td style="padding:24px 32px 0;">
+        {% if article.image_url %}
+        <a href="{{ article.url }}"><img src="{{ article.image_url }}" alt="{{ article.titre }}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:4px;"></a>
+        {% endif %}
+      </td></tr>
+      <tr><td style="padding:16px 32px 28px;font-family:Georgia,'Times New Roman',serif;{% if not forloop.last %}border-bottom:1px solid #e6dccd;{% endif %}">
+        {% if article.categorie %}<p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8d4e2a;">{{ article.categorie }}</p>{% endif %}
+        <h2 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:normal;color:#17110d;">
+          <a href="{{ article.url }}" style="color:#17110d;text-decoration:none;">{{ article.titre }}</a>
+        </h2>
+        <p style="margin:0 0 18px;font-size:17px;line-height:1.6;color:#3a2f27;">{{ article.resume }}</p>
+        <a href="{{ article.url }}" style="display:inline-block;background:#8d4e2a;color:#fffdf9;font-size:15px;text-decoration:none;padding:10px 22px;border-radius:4px;">Lire l'article</a>
+      </td></tr>
+      {% endfor %}
+
+      <tr><td style="padding:20px 32px;border-top:1px solid #e6dccd;font-family:Georgia,'Times New Roman',serif;font-size:12px;line-height:1.6;color:#6b5d51;text-align:center;">
+        Vous recevez cette lettre car vous êtes abonné(e) aux nouveaux articles de
+        <a href="{{ site_url }}" style="color:#6b5d51;">unefaimdevie.fr</a>.<br>
+        <a href="{{ lien_desinscription }}" style="color:#6b5d51;">Se désinscrire</a>
+      </td></tr>
+
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

@@ -12,3 +12,5 @@ __pycache__/
 # Tests de performance locaux (Locust)
 locustfile.py
 .locust_history
+
+apercus_newsletter/

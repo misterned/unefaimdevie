@@ -105,6 +105,15 @@ class Post(models.Model):
         null=True,
         validators=[FileExtensionValidator(["mp4", "webm", "ogg"])],
     )
+    resume = models.TextField(
+        "Résumé (newsletter)",
+        blank=True,
+        help_text="2 à 4 phrases pour la newsletter. Laisser vide : rédigé par l'IA "
+        "au moment de l'envoi.",
+    )
+    newsletter_envoyee_le = models.DateTimeField(
+        "Envoyé dans la newsletter le", null=True, blank=True, editable=False
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

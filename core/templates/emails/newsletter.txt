@@ -1,0 +1,15 @@
+{% autoescape off %}Une faim de vie au Croisic — la lettre du {{ date }}
+{% if articles|length == 1 %}Un nouvel article cette semaine.{% else %}{{ articles|length }} nouveaux articles cette semaine.{% endif %}
+{% for article in articles %}
+------------------------------------------------------------
+{% if article.categorie %}{{ article.categorie|upper }}
+{% endif %}{{ article.titre }}
+
+{{ article.resume }}
+
+Lire l'article : {{ article.url }}
+{% endfor %}
+------------------------------------------------------------
+Vous recevez cette lettre car vous êtes abonné(e) aux nouveaux articles de unefaimdevie.fr.
+Se désinscrire : {{ lien_desinscription }}
+{% endautoescape %}

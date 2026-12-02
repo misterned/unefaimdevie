@@ -11,7 +11,7 @@ Dernière mise à jour : 01/12/2026.
                          ┌──────────────────────────┐
   Visiteur ──► DNS OVH ──►  Azure App Service       │──► Base SQLite (/home/site/wwwroot/db.sqlite3)
   (navigateur)  (ns14.ovh.net)│  "unefaimdevie"     │──► Azure Blob Storage (images, vidéos, notebooks)
-                         │  Django + gunicorn       │──► Brevo SMTP (emails « nouvel article »)
+                         │  Django + gunicorn       │──► Brevo SMTP (newsletter hebdomadaire)
                          └──────────▲───────────────┘
                                     │ déploiement à chaque push sur main
   Stéphane ──► git push ──► GitHub (misterned/unefaimdevie) ──► GitHub Actions
@@ -32,7 +32,8 @@ Dernière mise à jour : 01/12/2026.
 | **Base de données SQLite** (pas de `DATABASE_URL` en prod) | Articles, commentaires, publicités, abonnés. Fichier `/home/site/wwwroot/db.sqlite3` | Azure → App Service → Outils avancés (Kudu) | `croisicwebzine/settings.py` |
 | **Sauvegardes de la base** — conteneur Blob privé `backups/db/` | Copie compressée quotidienne de la base, 30 dernières conservées | portal.azure.com → compte de stockage → conteneur `backups` | `core/management/commands/backup_db.py`, `deploy/azure/startup.sh` |
 | **OVH** | Nom de domaine `unefaimdevie.fr` et ses DNS (`ns14.ovh.net` / `dns14.ovh.net`). Un ancien hébergement mutualisé existe peut-être encore | ovh.com → Espace client → Domaines | `deploy/ovh/`, `.github/workflows/deploy-ovh.yml` |
-| **Brevo** (ex-Sendinblue) | Envoi des emails aux abonnés quand un article est publié (`smtp-relay.brevo.com`, port 587) | app.brevo.com → SMTP & API | `core/notify.py`, `croisicwebzine/settings.py` |
+| **Brevo** (ex-Sendinblue) | Envoi de la newsletter hebdomadaire aux abonnés (`smtp-relay.brevo.com`, port 587) | app.brevo.com → SMTP & API | `core/newsletter.py`, `croisicwebzine/settings.py` |
+| **API Claude** (Anthropic) — espace de travail `unefaimdevie` | Rédige le résumé de chaque article pour la newsletter (modèle Claude Opus 5.5, ~1 à 2 centimes par article). Facturé à part de l'abonnement claude.ai, sur crédit prépayé | platform.claude.com → Workspaces / API keys / Billing | `core/summarize.py` |
 | Yahoo Mail (ancien) | Ancien serveur SMTP, remplacé par Brevo en mai 2026 | — | historique git uniquement |
 | Google Fonts | Polices DM Serif Display et Lora | — | `core/templates/base.html` |
 | Bootstrap 5 (CDN) | Mise en page | — | `core/templates/base.html` |
@@ -77,6 +78,8 @@ Déploiement OVH : workflow manuel `deploy-ovh.yml` (rsync), probablement plus u
 | `WEB_CONCURRENCY` | nombre de workers gunicorn (optionnel) |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` : Azure ne construit rien, les dépendances sont installées par `startup.sh` |
 | `AZURE_BACKUP_CONTAINER`, `DB_BACKUP_ENABLED` | conteneur des sauvegardes (défaut `backups`) ; `false` pour désactiver |
+| `ANTHROPIC_API_KEY` | clé de l'API Claude pour les résumés ; absente → la newsletter utilise le début de l'article |
+| `NEWSLETTER_JOUR`, `NEWSLETTER_HEURE`, `NEWSLETTER_ENABLED` | créneau d'envoi hebdomadaire (défaut `4` = vendredi, `18` h, heure de Paris) ; `false` pour désactiver |
 
 ## 6. Checklist « où me connecter »
 
@@ -84,5 +87,6 @@ Déploiement OVH : workflow manuel `deploy-ovh.yml` (rsync), probablement plus u
 - [ ] Azure — portal.azure.com (abonnement « Azure subscription 1 »)
 - [ ] OVH — espace client (domaine `unefaimdevie.fr`)
 - [ ] Brevo — app.brevo.com (clé SMTP)
+- [ ] API Claude — platform.claude.com (clé API, crédit, limite de dépense)
 - [ ] Admin Django — https://unefaimdevie.fr/admin/
 - [ ] Espace animateur — https://unefaimdevie.fr/espace-animateur/connexion/

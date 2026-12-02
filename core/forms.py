@@ -33,6 +33,7 @@ class PostForm(forms.ModelForm):
             "title",
             "slug",
             "body",
+            "resume",
             "image",
             "category",
             "status",
@@ -43,6 +44,7 @@ class PostForm(forms.ModelForm):
         ]
         widgets = {
             "body": QuillWidget(toolbar='rich'),
+            "resume": forms.Textarea(attrs={"rows": 3}),
         }
 
     def clean_title(self):

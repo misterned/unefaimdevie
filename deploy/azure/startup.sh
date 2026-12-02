@@ -46,6 +46,18 @@ if [ "${DB_BACKUP_ENABLED:-true}" != "false" ]; then
 		done
 	) &
 fi
+# Newsletter hebdomadaire : vérification toutes les heures ; elle ne part qu'une fois le
+# créneau de la semaine passé (NEWSLETTER_JOUR / NEWSLETTER_HEURE, défaut vendredi 18 h),
+# et une seule fois par semaine. Désactivable avec NEWSLETTER_ENABLED=false.
+if [ "${NEWSLETTER_ENABLED:-true}" != "false" ]; then
+	(
+		sleep 600
+		while true; do
+			"$PYTHON_BIN" manage.py envoyer_newsletter || echo "[newsletter] échec de l'envoi"
+			sleep 3600
+		done
+	) &
+fi
 # Nombre de workers : WEB_CONCURRENCY si défini, sinon 2×CPU+1 (min 3, max 8)
 WORKERS=${WEB_CONCURRENCY:-$("$PYTHON_BIN" -c "import os; print(min(max(2*(os.cpu_count() or 1)+1, 3), 8))")}
 echo "[startup] gunicorn workers: ${WORKERS}"

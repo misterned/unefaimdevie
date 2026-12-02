@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Désinscription — Une faim de vie{% endblock %}
+{% block content %}
+<div class="lo-section-wrap" style="max-width:520px; margin:48px auto;">
+  {% if invalide %}
+    <h2 style="font-size:1.3em; margin-bottom:18px;">Lien de désinscription invalide</h2>
+    <p>Ce lien est incomplet ou a été modifié. Vous pouvez vous désinscrire en saisissant votre adresse :</p>
+    <p><a href="{% url 'email-unsubscribe' %}">Page de désinscription</a></p>
+  {% elif fait %}
+    <h2 style="font-size:1.3em; margin-bottom:18px;">C'est fait</h2>
+    <p>L'adresse <strong>{{ email }}</strong> ne recevra plus la lettre d'<em>Une faim de vie au Croisic</em>.</p>
+    <p>Vous pouvez vous réabonner à tout moment : <a href="{% url 'email-subscribe' %}">s'inscrire</a>.</p>
+  {% else %}
+    <h2 style="font-size:1.3em; margin-bottom:18px;">Se désinscrire de la lettre</h2>
+    <p>Ne plus envoyer la lettre hebdomadaire à <strong>{{ email }}</strong> ?</p>
+    <form method="post">
+      <button type="submit" class="lo-btn lo-btn--danger">Me désinscrire</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

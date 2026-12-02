@@ -1,7 +1,25 @@
-from django.shortcuts import render, redirect
 from django.contrib import messages
-from .models_email import EmailSubscriber
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.csrf import csrf_exempt
+
 from .forms_email import EmailSubscribeForm, EmailUnsubscribeForm
+from .models_email import EmailSubscriber
+from .newsletter import email_du_jeton
+
+
+@csrf_exempt  # le jeton signé tient lieu de protection ; requis pour le « un clic » des messageries
+def email_desinscription(request, jeton):
+    """Désinscription depuis le lien de la newsletter (sans retaper son adresse)."""
+    email = email_du_jeton(jeton)
+    if email is None:
+        return render(request, "email_desinscription.html", {"invalide": True}, status=400)
+    if request.method == "POST":
+        EmailSubscriber.objects.filter(email=email).update(subscribed=False)
+        if request.POST.get("List-Unsubscribe") == "One-Click":
+            return HttpResponse("Désinscription enregistrée.")
+        return render(request, "email_desinscription.html", {"email": email, "fait": True})
+    return render(request, "email_desinscription.html", {"email": email})
 
 def email_subscribe(request):
     if request.method == 'POST':

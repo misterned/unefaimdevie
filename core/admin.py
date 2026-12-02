@@ -1,17 +1,14 @@
 """
 Configuration de l'interface d'administration Django pour les modèles principaux.
 """
-import logging
-
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import Count
+from django.utils import timezone
 
 from .forms import QuillWidget
 from .models import Advertisement, Categorie, Comment, Post, Rubrique
-from .models_email import EmailSubscriber
-
-_log = logging.getLogger(__name__)
+from .models_email import EmailSubscriber, NewsletterEnvoi
 
 
 class PostAdminForm(forms.ModelForm):
@@ -66,45 +63,43 @@ class CategorieAdmin(admin.ModelAdmin):
 class PostAdmin(admin.ModelAdmin):
     """Admin pour le modèle Post."""
     form = PostAdminForm
-    list_display = ("title", "author", "category", "status", "created_at")
+    list_display = ("title", "author", "category", "status", "etat_newsletter", "created_at")
     search_fields = ("title", "body", "category__nom")
     list_filter = ("status", "category__rubrique", "category", "created_at")
     list_select_related = ("author", "category")
     prepopulated_fields = {"slug": ("title",)}
-    actions = ["envoyer_notification"]
+    readonly_fields = ("newsletter_envoyee_le",)
+    actions = ["rediger_resume", "retirer_de_la_newsletter", "remettre_dans_la_newsletter"]
 
-    @admin.action(description="Envoyer la notification email aux abonnés")
-    def envoyer_notification(self, request, queryset):
-        from core.notify import notify_new_post
-        from django.contrib import messages as dj_messages
-        sent, skipped, errors = 0, 0, 0
-        for post in queryset:
-            if post.status != Post.Status.PUBLISHED:
-                skipped += 1
-                continue
-            try:
-                notify_new_post(post)
-                sent += 1
-            except Exception as e:
-                _log.error("Erreur notify_new_post (action admin) : %s", e, exc_info=True)
-                errors += 1
-        if sent:
-            self.message_user(request, f"Notification envoyée pour {sent} article(s).", dj_messages.SUCCESS)
-        if skipped:
-            self.message_user(request, f"{skipped} article(s) ignoré(s) (non publié).", dj_messages.WARNING)
-        if errors:
-            self.message_user(request, f"{errors} erreur(s) — vérifier les logs.", dj_messages.ERROR)
+    @admin.display(description="Newsletter", ordering="newsletter_envoyee_le")
+    def etat_newsletter(self, obj):
+        if obj.newsletter_envoyee_le:
+            return f"envoyé le {timezone.localtime(obj.newsletter_envoyee_le):%d/%m/%Y}"
+        return "prochaine lettre" if obj.status == Post.Status.PUBLISHED else "—"
 
-    def save_model(self, request, obj, form, change):
-        """Notifie les abonnés email lors du passage brouillon → publié."""
-        old_status = Post.objects.filter(pk=obj.pk).values_list("status", flat=True).first() if change else None
-        super().save_model(request, obj, form, change)
-        if obj.status == Post.Status.PUBLISHED and old_status != Post.Status.PUBLISHED:
-            try:
-                from core.notify import notify_new_post
-                notify_new_post(obj)
-            except Exception as e:
-                _log.error("Erreur notify_new_post (admin) : %s", e, exc_info=True)
+    @admin.action(description="Rédiger le résumé IA (articles sans résumé)")
+    def rediger_resume(self, request, queryset):
+        from .newsletter import completer_resume
+
+        rediges = sum(1 for post in queryset if completer_resume(post))
+        ignores = queryset.count() - rediges
+        if rediges:
+            self.message_user(request, f"{rediges} résumé(s) rédigé(s) : à relire dans l'article.",
+                              messages.SUCCESS)
+        if ignores:
+            self.message_user(request, f"{ignores} article(s) ignoré(s) : résumé déjà écrit, "
+                              "ou IA indisponible (clé ANTHROPIC_API_KEY ?).", messages.WARNING)
+
+    @admin.action(description="Ne pas mettre dans la prochaine newsletter")
+    def retirer_de_la_newsletter(self, request, queryset):
+        n = queryset.filter(newsletter_envoyee_le__isnull=True).update(
+            newsletter_envoyee_le=timezone.now())
+        self.message_user(request, f"{n} article(s) retiré(s) de la prochaine newsletter.")
+
+    @admin.action(description="Remettre dans la prochaine newsletter")
+    def remettre_dans_la_newsletter(self, request, queryset):
+        n = queryset.update(newsletter_envoyee_le=None)
+        self.message_user(request, f"{n} article(s) ajouté(s) à la prochaine newsletter.")
 
 
 @admin.register(Comment)
@@ -135,3 +130,15 @@ class EmailSubscriberAdmin(admin.ModelAdmin):
     list_display = ("email", "subscribed", "created_at")
     list_filter = ("subscribed", "created_at")
     search_fields = ("email",)
+
+
+@admin.register(NewsletterEnvoi)
+class NewsletterEnvoiAdmin(admin.ModelAdmin):
+    """Historique des newsletters envoyées (lecture seule)."""
+    list_display = ("creneau", "envoyee_le", "nb_articles", "nb_destinataires")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

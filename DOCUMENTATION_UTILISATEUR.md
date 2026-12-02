@@ -67,6 +67,14 @@
 5. **Catégories** liste toutes les catégories et leur nombre d'articles ; une catégorie sans rubrique n'apparaît dans aucun filtre de rubrique : lui en attribuer une.
 6. Une catégorie utilisée par des articles ne peut pas être supprimée (changer d'abord la catégorie des articles).
 
+### Newsletter hebdomadaire
+- Chaque **vendredi à 18 h**, les abonnés reçoivent une lettre avec tous les articles publiés depuis la précédente (photo, résumé, lien). Publier un article n'envoie plus d'email immédiat.
+- **Résumé** : champ « Résumé (newsletter) » de l'article. S'il est vide, l'IA (Claude) le rédige au moment de l'envoi ; pour le relire avant, utiliser l'action admin **« Rédiger le résumé IA »** sur les articles cochés, puis corriger le texte dans l'article. Un résumé écrit à la main n'est jamais remplacé.
+- La colonne **Newsletter** de la liste des articles indique « prochaine lettre » ou la date d'envoi. Actions admin : **« Ne pas mettre dans la prochaine newsletter »** / **« Remettre dans la prochaine newsletter »**.
+- Historique : `/admin/` → **Envois de newsletter** (date, nombre d'articles et de destinataires). Une semaine sans nouvel article, rien n'est envoyé.
+- Désinscription : lien en bas de chaque lettre (un clic), ou `/email/unsubscribe/`.
+- Avant de modifier la mise en forme : `python manage.py essai_newsletter --derniers 5` crée un aperçu sans rien envoyer (`--envoyer-a adresse` pour recevoir un essai).
+
 ## Compte de démonstration (seed)
 
 Après exécution de `python manage.py seed_demo_data` :
