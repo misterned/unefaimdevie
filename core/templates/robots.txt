@@ -2,6 +2,8 @@ User-agent: *
 Disallow: /espace-animateur/
 Disallow: /moderation/
 Disallow: /admin/
+Disallow: /email/
+Disallow: /editeur/
 Allow: /
 
-Sitemap: https://www.unefaimdevie.fr/sitemap.xml
+Sitemap: {{ SITE_URL }}/sitemap.xml

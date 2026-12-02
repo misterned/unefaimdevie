@@ -28,4 +28,4 @@ def test_post_clean_video_file_validation():
 def test_post_get_absolute_url():
     user = get_user_model().objects.create(username="absurluser")
     post = Post.objects.create(title="Titre", author=user, body="Texte", category=cat("cat"), status=Post.Status.PUBLISHED)
-    assert post.get_absolute_url() == f"/post/{post.pk}/"
+    assert post.get_absolute_url() == f"/post/{post.pk}/{post.slug}/"

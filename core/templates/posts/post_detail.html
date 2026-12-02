@@ -11,7 +11,7 @@
   <!-- ══ HERO IMAGE ══ -->
   {% if post.image %}
   <div class="lo-article__hero">
-    <img src="{{ post.image.url }}" alt="{{ post.title }}" />
+    <img src="{{ post.image.url }}" alt="{{ post.title }}" fetchpriority="high" />
     <div class="lo-article__hero-overlay"></div>
   </div>
   {% endif %}

@@ -145,6 +145,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.role_flags',
+                'core.seo.seo',
             ],
         },
     },
@@ -241,6 +242,8 @@ if azure_media_enabled:
             "azure_container": azure_container,
             "custom_domain": azure_custom_domain,
             "overwrite_files": False,
+            # Les navigateurs gardent les images 30 jours (vitesse, référencement).
+            "cache_control": "public, max-age=2592000",
         },
     }
 

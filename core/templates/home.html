@@ -39,7 +39,7 @@
 <div class="lo-section-wrap lo-ad-featured">
   <div class="lo-ad-featured__inner">
     {% if featured_ad.image %}
-    <img src="{{ featured_ad.image.url }}" alt="{{ featured_ad.title }}" class="lo-ad-featured__img" />
+    <img src="{{ featured_ad.image.url }}" alt="{{ featured_ad.title }}" class="lo-ad-featured__img" loading="lazy" />
     {% endif %}
     <div class="lo-ad-featured__body">
       <div class="lo-ad-featured__label">Recommandé par le webzine</div>
@@ -72,7 +72,7 @@
       <a href="{{ post.get_absolute_url }}" class="lo-card lo-card--featured">
         <div class="lo-card__img-wrap">
           {% if post.image %}
-            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="lo-card__img" />
+            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="lo-card__img" loading="lazy" />
           {% else %}
             <div style="height:100%;" class="lo-img-placeholder"></div>
           {% endif %}
@@ -91,7 +91,7 @@
       <a href="{{ post.get_absolute_url }}" class="lo-card">
         <div class="lo-card__img-wrap">
           {% if post.image %}
-            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="lo-card__img" />
+            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="lo-card__img" loading="lazy" />
           {% else %}
             <div style="aspect-ratio:3/2;" class="lo-img-placeholder"></div>
           {% endif %}
@@ -118,7 +118,7 @@
     {% for post in mosaic_posts %}
     <a href="{{ post.get_absolute_url }}" class="lo-mosaic__cell">
       {% if post.image %}
-        <img src="{{ post.image.url }}" alt="{{ post.title }}" />
+        <img src="{{ post.image.url }}" alt="{{ post.title }}" loading="lazy" />
       {% else %}
         <div class="lo-mosaic__ph lo-img-placeholder"></div>
       {% endif %}

@@ -1,9 +1,12 @@
 """
 Vues principales du site (listes, détails, création, édition, permissions).
 """
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
+from django.http import HttpResponsePermanentRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -14,6 +17,7 @@ from .forms import AdvertisementForm, CommentForm, PostForm
 from .lectures import articles_preferes, compter_lecture
 from .models import Advertisement, Comment, Post, Rubrique
 from .search import articles_lies, rechercher
+from .seo import contexte_accueil, contexte_article, url_absolue
 from .services import (
     can_manage_post,
     can_moderate_comment,
@@ -52,6 +56,7 @@ class HomeView(ListView):
         context["featured_ad"] = Advertisement.objects.filter(
             status=Advertisement.Status.APPROVED, featured=True
         ).first()
+        context.update(contexte_accueil())
         return context
 
 
@@ -88,6 +93,18 @@ class PostListView(ListView):
         params = self.request.GET.copy()
         params.pop("page", None)
         context["filtres_url"] = params.urlencode()
+        # Référencement : une page par rubrique/catégorie ; les recherches ne sont pas indexées.
+        get = self.request.GET
+        canonique = {k: get[k] for k in ("groupe", "categorie", "page")
+                     if get.get(k) and not (k == "page" and get[k] == "1")}
+        if self.recherche:
+            context["page_robots"] = "noindex,follow"
+            canonique = {}
+        query = urlencode(canonique)
+        context["page_canonical"] = url_absolue(self.request.path + (f"?{query}" if query else ""))
+        titre = context["current_category"] or (self.rubrique.nom if self.rubrique else "")
+        context["page_title"] = f"{titre} — Une faim de vie au Croisic" if titre else (
+            "Tous les articles — Une faim de vie au Croisic")
         return context
 
 
@@ -104,7 +121,13 @@ class PostDetailView(DetailView):
         return Post.objects.filter(status=Post.Status.PUBLISHED)
 
     def get(self, request, *args, **kwargs):
-        response = super().get(request, *args, **kwargs)
+        self.object = self.get_object()
+        adresse = self.object.get_absolute_url()
+        if request.path != adresse:  # ancienne adresse /post/87/ ou titre modifié
+            query = request.META.get("QUERY_STRING")
+            return HttpResponsePermanentRedirect(f"{adresse}?{query}" if query else adresse)
+        context = self.get_context_data(object=self.object)
+        response = self.render_to_response(context)
         return compter_lecture(request, response, self.object)
 
     def get_context_data(self, **kwargs):
@@ -119,6 +142,9 @@ class PostDetailView(DetailView):
             published.filter(created_at__gt=self.object.created_at).order_by("created_at").first()
         )
         context["articles_lies"] = articles_lies(self.object)
+        context.update(contexte_article(self.object))
+        if self.object.status != Post.Status.PUBLISHED:
+            context["page_robots"] = "noindex,nofollow"
         return context
 
 

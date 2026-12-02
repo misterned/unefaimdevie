@@ -89,6 +89,16 @@
 - Désinscription : lien en bas de chaque lettre (un clic), ou `/email/unsubscribe/`.
 - Avant de modifier la mise en forme : `python manage.py essai_newsletter --derniers 5` crée un aperçu sans rien envoyer (`--envoyer-a adresse` pour recevoir un essai).
 
+### Référencement (Google) et partage sur les réseaux
+
+- **Adresses des articles** : `unefaimdevie.fr/post/87/titre-de-l-article/`. Les anciennes adresses (`/post/87/`) redirigent automatiquement (redirection permanente) : les liens déjà partagés continuent de marcher.
+- **Description Google et aperçu de partage** (Facebook, WhatsApp, LinkedIn…) : titre de l'article, image de couverture et **champ « Résumé »**. Si le résumé est vide, ce sont les premières phrases de l'article. Soigner le résumé améliore donc à la fois la newsletter, Google et les partages.
+- **Tester un aperçu** : LinkedIn Post Inspector (linkedin.com/post-inspector) ou Facebook « Outil de débogage du partage » ; ils permettent aussi de rafraîchir un aperçu après modification.
+- **Flux RSS** : `unefaimdevie.fr/rss/` (20 derniers articles), lien en pied de page.
+- **Plan du site** : `unefaimdevie.fr/sitemap.xml` (accueil, rubriques, articles), annoncé dans `robots.txt`.
+- **Images de couverture** : allégées automatiquement à l'envoi (JPEG, 1600 px de large au plus, ~150–400 Ko) ; l'original est conservé dans le stockage, dans le même dossier. Les anciennes images sont rattrapées au démarrage du site (`python manage.py optimiser_images`, `--dry-run` pour lister sans rien changer).
+- **Google Search Console** (search.google.com/search-console) : suivi des recherches qui mènent au site, pages indexées, erreurs. Propriété de type « Domaine » `unefaimdevie.fr`, validée par un enregistrement TXT chez OVH ; plan du site soumis : `https://unefaimdevie.fr/sitemap.xml`.
+
 ## Compte de démonstration (seed)
 
 Après exécution de `python manage.py seed_demo_data` :

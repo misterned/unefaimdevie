@@ -160,7 +160,11 @@ class Post(models.Model):
         self.body = clean_post_html(self.body)
         self.powerbi_embed_code = clean_powerbi_embed(self.powerbi_embed_code)
 
+        nouvelle_image = bool(self.image) and not getattr(self.image, "_committed", True)
         super().save(*args, **kwargs)
+        if nouvelle_image:
+            from .images import optimiser_champ
+            optimiser_champ(self)
 
     def clean(self):
         """Validation personnalisée du post (type vidéo, etc.)."""
@@ -172,7 +176,10 @@ class Post(models.Model):
 
     def get_absolute_url(self):
         """Retourne l'URL absolue du post (pour reverse)."""
-        return reverse("post-detail", kwargs={"pk": self.pk})
+        slug = self.slug or slugify(self.title) or "article"
+        if slug in ("edit", "comment"):  # réservés à d autres pages
+            slug += "-article"
+        return reverse("post-detail", kwargs={"pk": self.pk, "slug": slug})
 
 
 class Comment(models.Model):
@@ -236,7 +243,11 @@ class Advertisement(models.Model):
         self.text = clean_ad_html(self.text)
         if self.featured:
             Advertisement.objects.filter(featured=True).exclude(pk=self.pk).update(featured=False)
+        nouvelle_image = bool(self.image) and not getattr(self.image, "_committed", True)
         super().save(*args, **kwargs)
+        if nouvelle_image:
+            from .images import optimiser_champ
+            optimiser_champ(self)
 
 
 class LectureJour(models.Model):

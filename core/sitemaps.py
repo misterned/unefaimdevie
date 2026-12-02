@@ -1,6 +1,7 @@
 from django.contrib.sitemaps import Sitemap
+from django.urls import reverse
 
-from .models import Post
+from .models import Post, Rubrique
 
 
 class PostSitemap(Sitemap):
@@ -12,3 +13,28 @@ class PostSitemap(Sitemap):
 
     def lastmod(self, obj):
         return obj.updated_at
+
+
+class PagesSitemap(Sitemap):
+    """Accueil et pages de liste."""
+    changefreq = "daily"
+
+    def items(self):
+        return ["home", "post-list", "ad-list"]
+
+    def location(self, item):
+        return reverse(item)
+
+    def priority(self, item):
+        return 1.0 if item == "home" else 0.6
+
+
+class RubriquesSitemap(Sitemap):
+    changefreq = "weekly"
+    priority = 0.5
+
+    def items(self):
+        return Rubrique.objects.filter(dans_menu=True)
+
+    def location(self, item):
+        return f"{reverse('post-list')}?groupe={item.slug}"

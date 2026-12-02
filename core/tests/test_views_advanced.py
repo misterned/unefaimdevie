@@ -27,7 +27,7 @@ def test_post_detail_view_with_comment_and_edit():
     comment = Comment.objects.create(post=post, author=user, content="ok", status=Comment.Status.APPROVED)
     client = Client()
     client.force_login(user)
-    url = reverse("post-detail", args=[post.pk])
+    url = post.get_absolute_url()
     response = client.get(url)
     assert response.status_code == 200
     assert b"ok" in response.content

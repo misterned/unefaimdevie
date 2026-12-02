@@ -13,10 +13,13 @@ from django.views.static import serve
 Point d'entrée WSGI pour le déploiement du projet Django.
 """
 
-from core.sitemaps import PostSitemap
+from core.feeds import DerniersArticles
+from core.sitemaps import PagesSitemap, PostSitemap, RubriquesSitemap
 from core.views import HomeView
 
 sitemaps = {
+    "pages": PagesSitemap,
+    "rubriques": RubriquesSitemap,
     "posts": PostSitemap,
 }
 
@@ -46,6 +49,7 @@ urlpatterns = [
         TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),
         name="robots-txt",
     ),
+    path("rss/", DerniersArticles(), name="rss"),
 ]
 
 if settings.DEBUG:

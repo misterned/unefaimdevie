@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .urls_email import urlpatterns as email_urlpatterns
 from .views import (
     AdvertisementCreateView,
     AdvertisementListView,
@@ -13,15 +14,13 @@ from .views import (
     PostListView,
     PostUpdateView,
 )
-
-from .urls_email import urlpatterns as email_urlpatterns
 from .views_editor import EditorImageUploadView
 
 urlpatterns = [
     path("editeur/image/", EditorImageUploadView.as_view(), name="editor-image-upload"),
     path("posts/", PostListView.as_view(), name="post-list"),
     path("post/create/", PostCreateView.as_view(), name="post-create"),
-    path("post/<int:pk>/", PostDetailView.as_view(), name="post-detail"),
+    path("post/<int:pk>/", PostDetailView.as_view(), name="post-detail-court"),
     path("post/<int:pk>/edit/", PostUpdateView.as_view(), name="post-update"),
     path("post/<int:pk>/comment/", CommentCreateView.as_view(), name="post-comment"),
     path("moderation/comments/", CommentModerationListView.as_view(), name="moderation-comments"),
@@ -38,5 +37,7 @@ urlpatterns = [
         AdvertisementModerationActionView.as_view(),
         name="moderation-ad-action",
     ),
+    # En dernier : /post/<pk>/edit/ et /post/<pk>/comment/ doivent passer avant.
+    path("post/<int:pk>/<str:slug>/", PostDetailView.as_view(), name="post-detail"),
 ]
 urlpatterns += email_urlpatterns

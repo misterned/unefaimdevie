@@ -58,6 +58,12 @@ if [ "${NEWSLETTER_ENABLED:-true}" != "false" ]; then
 		done
 	) &
 fi
+# Images de couverture allégées (JPEG 1600 px) : rattrape celles qui ne le sont pas encore,
+# 2 min après le démarrage. Sans effet sur les images déjà traitées ; originaux conservés.
+(
+	sleep 120
+	"$PYTHON_BIN" manage.py optimiser_images || echo "[images] échec de l'optimisation"
+) &
 # Nombre de workers : WEB_CONCURRENCY si défini, sinon 2×CPU+1 (min 3, max 8)
 WORKERS=${WEB_CONCURRENCY:-$("$PYTHON_BIN" -c "import os; print(min(max(2*(os.cpu_count() or 1)+1, 3), 8))")}
 echo "[startup] gunicorn workers: ${WORKERS}"

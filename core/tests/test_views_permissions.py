@@ -11,7 +11,7 @@ from core.tests.helpers import cat
 @pytest.mark.django_db
 def test_post_detail_404():
     client = Client()
-    url = reverse("post-detail", args=[99999])
+    url = reverse("post-detail-court", args=[99999])
     response = client.get(url)
     assert response.status_code == 404
 

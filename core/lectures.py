@@ -24,7 +24,7 @@ ROBOTS = re.compile(
     r"lighthouse|monitor",
     re.IGNORECASE,
 )
-CHEMIN_ARTICLE = re.compile(r"^/post/(\d+)/?$")
+CHEMIN_ARTICLE = re.compile(r"^/post/(\d+)(?:/[^/]+)?/?$")
 
 
 # ---------------------------------------------------------------- comptage
