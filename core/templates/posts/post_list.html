@@ -20,7 +20,7 @@
   <!-- Titre de rubrique -->
   <div class="lo-section-header">
     <span class="lo-section-header__label">
-      {% if recherche %}{{ paginator.count|default:0 }} résultat{{ paginator.count|pluralize }} pour « {{ recherche }} »{% elif current_category %}{{ current_category }}{% elif current_rubrique %}{{ current_rubrique.nom }}{% else %}Tous les articles{% endif %}
+      {% if recherche %}{% if paginator.count %}{{ paginator.count }} résultat{{ paginator.count|pluralize }}{% else %}Aucun résultat{% endif %} pour « {{ recherche }} »{% elif current_category %}{{ current_category }}{% elif current_rubrique %}{{ current_rubrique.nom }}{% else %}Tous les articles{% endif %}
     </span>
     <div class="lo-section-header__rule"></div>
     {% if recherche %}

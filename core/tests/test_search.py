@@ -62,7 +62,7 @@ def test_page_de_recherche(client):
     assert "1 résultat pour « eolienne »" in contenu
 
     vide = client.get(reverse("post-list"), {"q": "zzzz"}).content.decode()
-    assert "Aucun article ne contient" in vide
+    assert "Aucun article ne contient" in vide and "Aucun résultat pour" in vide
 
 
 @pytest.mark.django_db
