@@ -4,10 +4,13 @@ Configuration de l'interface d'administration Django pour les modèles principau
 from django import forms
 from django.contrib import admin, messages
 from django.db.models import Count
+from django.shortcuts import redirect
+from django.template.response import TemplateResponse
+from django.urls import path
 from django.utils import timezone
 
 from .forms import QuillWidget
-from .models import Advertisement, Categorie, Comment, Post, Rubrique
+from .models import Advertisement, Categorie, Comment, LectureJour, Post, Rubrique
 from .models_email import EmailSubscriber, NewsletterEnvoi
 
 
@@ -142,3 +145,51 @@ class NewsletterEnvoiAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+class ImportLecturesForm(forms.Form):
+    fichier = forms.FileField(label="Export CSV d'Application Insights")
+
+
+@admin.register(LectureJour)
+class LectureJourAdmin(admin.ModelAdmin):
+    """Lectures des articles par jour (comptées par le site ou importées d'Azure)."""
+    list_display = ("jour", "post", "nb")
+    list_filter = ("jour",)
+    search_fields = ("post__title",)
+    list_select_related = ("post",)
+    date_hierarchy = "jour"
+    change_list_template = "admin/core/lecturejour/change_list.html"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def get_urls(self):
+        return [
+            path("importer/", self.admin_site.admin_view(self.importer),
+                 name="core_lecturejour_importer"),
+        ] + super().get_urls()
+
+    def importer(self, request):
+        from .lectures import importer_csv
+
+        if not request.user.is_staff:
+            return redirect("admin:index")
+        form = ImportLecturesForm(request.POST or None, request.FILES or None)
+        if request.method == "POST" and form.is_valid():
+            try:
+                importees, ignorees = importer_csv(form.cleaned_data["fichier"].read())
+            except (UnicodeDecodeError, ValueError):
+                self.message_user(request, "Fichier illisible : exporter les résultats en CSV.",
+                                  messages.ERROR)
+            else:
+                self.message_user(
+                    request, f"{importees} ligne(s) importée(s), {ignorees} ignorée(s).",
+                    messages.SUCCESS if importees else messages.WARNING)
+                return redirect("admin:core_lecturejour_changelist")
+        contexte = {**self.admin_site.each_context(request), "form": form,
+                    "opts": self.model._meta, "title": "Importer les lectures depuis Azure"}
+        return TemplateResponse(request, "admin/core/lecturejour/import.html", contexte)

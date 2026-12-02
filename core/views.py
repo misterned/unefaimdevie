@@ -11,6 +11,7 @@ from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .alertes import alerter_nouveau_commentaire
 from .forms import AdvertisementForm, CommentForm, PostForm
+from .lectures import articles_preferes, compter_lecture
 from .models import Advertisement, Comment, Post, Rubrique
 from .search import articles_lies, rechercher
 from .services import (
@@ -47,6 +48,7 @@ class HomeView(ListView):
         context["hero_post"] = posts[0] if posts else None
         context["recent_posts"] = posts[:5]
         context["mosaic_posts"] = posts[5:9]
+        context["preferes"] = articles_preferes()
         context["featured_ad"] = Advertisement.objects.filter(
             status=Advertisement.Status.APPROVED, featured=True
         ).first()
@@ -94,6 +96,10 @@ class PostDetailView(DetailView):
     model = Post
     template_name = "posts/post_detail.html"
     context_object_name = "post"
+
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        return compter_lecture(request, response, self.object)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

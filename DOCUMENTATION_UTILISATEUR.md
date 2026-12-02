@@ -61,6 +61,12 @@
 - Dispose de toutes les permissions via `/admin/`.
 - Peut gérer utilisateurs, groupes, contenus et modération globale.
 
+### Les préférés des affamés (accueil)
+- En bas de l'accueil, au-dessus de l'inscription à la lettre : les 3 articles les plus lus des **30 derniers jours** (section masquée tant qu'aucune lecture n'est comptée).
+- Une lecture = un visiteur qui ouvre un article publié, **une fois par jour et par article**. Ne comptent pas : les robots (Google, aperçus Facebook…), les animateurs et admins connectés.
+- Détail jour par jour : `/admin/` → **Lectures des articles**.
+- **Importer l'historique d'Azure** (90 derniers jours, à faire une fois) : `/admin/` → Lectures des articles → **Importer un export Azure (CSV)** ; la page donne la requête à coller dans Azure → Application Insights → Journaux, puis Exporter → CSV. Réimporter le même fichier ne double pas les chiffres.
+
 ### Alertes par email
 - Un email est envoyé à l'administrateur (`nedelec.stephane@yahoo.fr`, réglable avec la variable Azure `NOTIFICATION_ADMIN_EMAIL`) :
   - à chaque **commentaire déposé** (tous attendent une validation) : auteur, texte, lien vers `/moderation/comments/` ; « Répondre » écrit directement à l'auteur s'il a laissé son email ;

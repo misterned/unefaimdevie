@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a> ›
+  <a href="{% url 'admin:core_lecturejour_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a> ›
+  Importer
+</div>
+{% endblock %}
+{% block content %}
+<div style="max-width:780px">
+  <p>Récupère les lectures des 90 derniers jours mesurées par Azure Application Insights :</p>
+  <ol>
+    <li>Portail Azure → ressource <strong>Application Insights</strong> du site → <strong>Journaux</strong> (Logs).</li>
+    <li>Coller la requête ci-dessous, cliquer sur <strong>Exécuter</strong>.</li>
+    <li><strong>Exporter</strong> → <strong>CSV (toutes les colonnes)</strong>, puis envoyer ce fichier ici.</li>
+  </ol>
+<pre style="background:#f6f6f6;padding:12px;overflow:auto">pageViews
+| where timestamp > ago(90d)
+| extend chemin = tostring(parse_url(url).Path)
+| where chemin matches regex @"^/post/\d+/$"
+| summarize vues = dcount(user_Id) by jour = format_datetime(timestamp, "yyyy-MM-dd"), chemin
+| order by jour asc</pre>
+  <p>Réimporter le même fichier ne double pas les chiffres : pour chaque jour, la plus grande valeur est gardée.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Importer" class="default">
+  </form>
+</div>
+{% endblock %}

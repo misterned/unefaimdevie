@@ -33,7 +33,8 @@ def email_subscribe(request):
             sub.save()
             if nouvel_abonne:  # pas d'alerte si l'adresse était déjà abonnée
                 alerter_nouvel_abonne(email)
-            messages.success(request, "Vous êtes inscrit aux notifications email !")
+            messages.success(
+                request, "Inscription enregistrée : vous recevrez la lettre chaque vendredi.")
             return redirect('home')
     else:
         form = EmailSubscribeForm()

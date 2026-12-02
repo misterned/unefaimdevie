@@ -900,3 +900,43 @@ body {
 @media (min-width: 1201px) and (max-width: 1360px) {
   .lo-header__nav { gap: 16px; }
 }
+
+/* ════════════════════════════════
+   LES PRÉFÉRÉS DES AFFAMÉS (accueil)
+════════════════════════════════ */
+.lo-preferes { margin-top: 24px; }
+.lo-preferes__periode {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--lo-ink-lt);
+  font-style: italic;
+  white-space: nowrap;
+}
+.lo-prefere { position: relative; display: flex; }
+.lo-prefere > .lo-card { flex: 1; }
+.lo-prefere__rang {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--lo-terra);
+  color: var(--lo-white);
+  font-family: var(--lo-font-serif);
+  font-size: 17px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+/* ≤ 900px, le titre passe au-dessus de l'image : numéro à droite pour ne pas cacher la catégorie */
+@media (max-width: 900px) {
+  .lo-prefere__rang { left: auto; right: 12px; }
+}
+@media (max-width: 540px) {
+  .lo-preferes .lo-section-header { flex-wrap: wrap; gap: 8px 20px; }
+  .lo-preferes__periode { order: 3; width: 100%; }
+}

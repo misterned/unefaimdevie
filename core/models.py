@@ -237,3 +237,23 @@ class Advertisement(models.Model):
         if self.featured:
             Advertisement.objects.filter(featured=True).exclude(pk=self.pk).update(featured=False)
         super().save(*args, **kwargs)
+
+
+class LectureJour(models.Model):
+    """Nombre de lectures d'un article sur une journée (pour « Les préférés des affamés »)."""
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="lectures",
+                             verbose_name="Article")
+    jour = models.DateField("Jour", db_index=True)
+    nb = models.PositiveIntegerField("Lectures", default=0)
+
+    class Meta:
+        ordering = ["-jour", "-nb"]
+        constraints = [
+            models.UniqueConstraint(fields=["post", "jour"], name="lecture_unique_par_jour"),
+        ]
+        verbose_name = "lecture d'article"
+        verbose_name_plural = "lectures des articles"
+
+    def __str__(self):
+        return f"{self.post} — {self.jour:%d/%m/%Y} : {self.nb}"
