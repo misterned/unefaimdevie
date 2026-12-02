@@ -14,3 +14,8 @@ locustfile.py
 .locust_history
 
 apercus_newsletter/
+
+# Fichiers générés (collectstatic au démarrage, couverture de tests)
+staticfiles/
+.coverage
+htmlcov/

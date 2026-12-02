@@ -1,11 +1,14 @@
 import json
+import os
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
-from django.core.management import BaseCommand, call_command
+from django.core.management import BaseCommand, CommandError, call_command
 
 from core.models import Categorie, Comment, Post
 from core.services import ensure_animateur_group
+
+MOT_DE_PASSE_DEMO = "ChangeMe123!"
 
 
 class Command(BaseCommand):
@@ -14,12 +17,18 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument(
             "--password",
-            default="ChangeMe123!",
+            default=MOT_DE_PASSE_DEMO,
             help="Mot de passe des comptes de démonstration.",
         )
 
     def handle(self, *args, **options):
         password = options["password"]
+        if os.environ.get("WEBSITE_SITE_NAME") and password == MOT_DE_PASSE_DEMO:
+            # En production, un compte animateur au mot de passe connu de tous serait une faille.
+            raise CommandError(
+                "Données de démonstration refusées en production avec le mot de passe par "
+                "défaut : passer --password avec un mot de passe solide."
+            )
         user_model = get_user_model()
 
         animateur_group = ensure_animateur_group()

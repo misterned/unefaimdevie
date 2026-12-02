@@ -67,14 +67,14 @@ Déploiement OVH : workflow manuel `deploy-ovh.yml` (rsync), probablement plus u
 
 | Variable | Rôle |
 |---|---|
-| `DJANGO_SECRET_KEY` | clé secrète Django (obligatoire en prod) |
-| `DEBUG` | doit valoir `False` en prod |
+| `DJANGO_SECRET_KEY` | clé secrète Django (obligatoire sur Azure : le site refuse de démarrer sans) |
+| `DEBUG` | `False` par défaut sur Azure (détecté via `WEBSITE_SITE_NAME`), `True` en local |
 | `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | domaines supplémentaires autorisés |
 | `DATABASE_URL` (ou `POSTGRES_*`) | base PostgreSQL ; si absente → SQLite dans `/home/site/wwwroot` |
 | `USE_AZURE_BLOB_MEDIA`, `AZURE_STORAGE_ACCOUNT_NAME`, `AZURE_STORAGE_CONTAINER`, `AZURE_STORAGE_CONNECTION_STRING` (ou `AZURE_STORAGE_ACCOUNT_KEY`), `AZURE_STORAGE_CUSTOM_DOMAIN` | stockage des médias |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | Application Insights |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | envoi d'emails via Brevo |
-| `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | sécurité HTTPS |
+| `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, `SECURE_HSTS_SECONDS` | sécurité HTTPS : activés par défaut dès que `DEBUG` est faux (HSTS 1 an, sans sous-domaines) ; une variable ne sert qu'à les désactiver |
 | `WEB_CONCURRENCY` | nombre de workers gunicorn (optionnel) |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` : Azure ne construit rien, les dépendances sont installées par `startup.sh` |
 | `AZURE_BACKUP_CONTAINER`, `DB_BACKUP_ENABLED` | conteneur des sauvegardes (défaut `backups`) ; `false` pour désactiver |

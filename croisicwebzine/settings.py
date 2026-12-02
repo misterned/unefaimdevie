@@ -50,9 +50,17 @@ def _env_bool(name: str, default: bool = False) -> bool:
     value = _env_str(name, "1" if default else "0").lower()
     return value in {"1", "true", "yes", "on"}
 
-SECRET_KEY = _env_str("DJANGO_SECRET_KEY", "dev-secret-key")
+# En production (Azure App Service), réglages sûrs par défaut : DEBUG désactivé et clé
+# secrète obligatoire. En local, DEBUG reste activé sauf DEBUG=False.
+is_azure_app_service = bool(_env_str("WEBSITE_SITE_NAME"))
 
-DEBUG = _env_bool("DEBUG", True)
+DEBUG = _env_bool("DEBUG", not is_azure_app_service)
+
+SECRET_KEY = _env_str("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if is_azure_app_service:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY doit être défini en production.")
+    SECRET_KEY = "dev-secret-key"
 
 ALLOWED_HOSTS = [
     "localhost",
@@ -79,8 +87,6 @@ if not azure_container:
 azure_media_enabled = _env_bool("USE_AZURE_BLOB_MEDIA", False) or bool(
     azure_account_name and azure_container
 )
-
-is_azure_app_service = bool(_env_str("WEBSITE_SITE_NAME"))
 
 # -------------------------------------------------------------
 # APPLICATIONS
@@ -115,29 +121,14 @@ MIDDLEWARE = [
     # Whitenoise pour servir les statiques en production
     'whitenoise.middleware.WhiteNoiseMiddleware',
 
-    # Mesure du temps de réponse des médias
-    'core.middleware.MediaTimingMiddleware',
-
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Interdit l'affichage du site dans un cadre (iframe) d'un autre site (clickjacking)
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
-# Désactivé : Application Insights Azure (provoquait un crash si le module n'est pas installé)
-# if APPLICATIONINSIGHTS_CONNECTION_STRING:
-#     try:
-#         from azure.monitor.opentelemetry import configure_azure_monitor
-#         configure_azure_monitor(
-#             connection_string=APPLICATIONINSIGHTS_CONNECTION_STRING,
-#         )
-#     except ImportError:
-#         import logging as _log
-#         _log.warning(
-#             '[settings] azure-monitor-opentelemetry non disponible – '
-#             'Application Insights désactivé pour ce démarrage.'
-#         )
 
 ROOT_URLCONF = 'croisicwebzine.urls'
 
@@ -302,9 +293,17 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", False)
-SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", False)
-CSRF_COOKIE_SECURE = _env_bool("CSRF_COOKIE_SECURE", False)
+# HTTPS obligatoire hors DEBUG (chaque réglage reste modifiable par variable d'environnement).
+_https = not DEBUG
+SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", _https)
+SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", _https)
+CSRF_COOKIE_SECURE = _env_bool("CSRF_COOKIE_SECURE", _https)
+# HSTS : le navigateur ne tentera plus jamais le site en HTTP (1 an). Les sous-domaines
+# ne sont pas concernés, pour ne pas bloquer un éventuel service OVH en HTTP.
+SECURE_HSTS_SECONDS = int(_env_str("SECURE_HSTS_SECONDS", "31536000" if _https else "0"))
+X_FRAME_OPTIONS = "DENY"
+# Choix délibérés (voir ci-dessus) : pas d'HSTS sur les sous-domaines ni de liste « preload ».
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 # -------------------------------------------------------------
 # CONFIGURATION EMAIL (pour notifications/modération)
