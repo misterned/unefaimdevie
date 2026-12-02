@@ -12,6 +12,7 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q, Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .models import LectureJour, Post
@@ -91,6 +92,79 @@ def articles_preferes(nombre=3, jours=30):
         .select_related("category")
         .order_by("-total_lectures", "-created_at")[:nombre]
     )
+
+
+# ---------------------------------------------------------------- statistiques
+
+PERIODES = {"l7": 7, "l30": 30, "l90": 90}
+TRIS = {"titre": "title", "date": "created_at", "l7": "l7", "l30": "l30", "l90": "l90",
+        "total": "total"}
+
+
+def _somme_depuis(jours, aujourdhui):
+    depuis = aujourdhui - timedelta(days=jours - 1)
+    return Coalesce(Sum("lectures__nb", filter=Q(lectures__jour__gte=depuis)), 0)
+
+
+def statistiques(tri="-l30", semaines=26, aujourdhui=None):
+    """Données de la page « Statistiques de lecture » de l'admin."""
+    aujourdhui = aujourdhui or timezone.localdate()
+    cle = tri.lstrip("-")
+    if cle not in TRIS:
+        tri, cle = "-l30", "l30"
+    ordre = ("-" if tri.startswith("-") else "") + TRIS[cle]
+
+    articles = list(
+        Post.objects.filter(status=Post.Status.PUBLISHED)
+        .annotate(total=Coalesce(Sum("lectures__nb"), 0),
+                  **{nom: _somme_depuis(j, aujourdhui) for nom, j in PERIODES.items()})
+        .select_related("category")
+        .order_by(ordre, "-created_at")
+    )
+
+    lectures = LectureJour.objects.filter(post__status=Post.Status.PUBLISHED)
+    totaux = {nom: lectures.filter(jour__gte=aujourdhui - timedelta(days=j - 1))
+              .aggregate(n=Sum("nb"))["n"] or 0 for nom, j in PERIODES.items()}
+    totaux["total"] = lectures.aggregate(n=Sum("nb"))["n"] or 0
+
+    # Lectures par semaine (du lundi au dimanche), les plus anciennes d'abord.
+    lundi = aujourdhui - timedelta(days=aujourdhui.weekday())
+    premier = lundi - timedelta(weeks=semaines - 1)
+    par_semaine = {premier + timedelta(weeks=i): 0 for i in range(semaines)}
+    for jour, nb in lectures.filter(jour__gte=premier).values_list("jour", "nb"):
+        par_semaine[jour - timedelta(days=jour.weekday())] += nb
+    maximum = max(par_semaine.values()) or 1
+    courbe = [{"debut": debut, "nb": nb, "hauteur": round(100 * nb / maximum)}
+              for debut, nb in par_semaine.items()]
+
+    # Démarrage des derniers articles : lectures sur leurs 7 premiers jours.
+    debuts = []
+    for post in Post.objects.filter(status=Post.Status.PUBLISHED).order_by("-created_at")[:6]:
+        publie = timezone.localdate(post.created_at)
+        jours = list(post.lectures.filter(jour__gte=publie, jour__lt=publie + timedelta(days=7))
+                     .values_list("jour", "nb"))
+        par_jour = dict(jours)
+        debuts.append({
+            "post": post, "publie": publie,
+            "jours": [par_jour.get(publie + timedelta(days=i), 0) for i in range(7)],
+            "total": sum(par_jour.values()),
+            "en_cours": (aujourdhui - publie).days < 7,
+        })
+
+    colonnes = []
+    for nom, libelle in (("titre", "Article"), ("date", "Publié le"), ("l7", "7 jours"),
+                         ("l30", "30 jours"), ("l90", "90 jours"), ("total", "Depuis le début")):
+        actif = cle == nom
+        descendant = tri.startswith("-")
+        if actif:
+            lien = nom if descendant else f"-{nom}"
+        else:
+            lien = nom if nom == "titre" else f"-{nom}"
+        colonnes.append({"libelle": libelle, "tri": lien,
+                         "fleche": ("▼" if descendant else "▲") if actif else ""})
+
+    return {"articles": articles, "totaux": totaux, "courbe": courbe, "debuts": debuts,
+            "tri": tri, "colonnes": colonnes, "max_semaine": max(par_semaine.values())}
 
 
 # ---------------------------------------------------------------- import Azure

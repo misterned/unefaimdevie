@@ -66,6 +66,7 @@
 - Une lecture = un visiteur qui ouvre un article publié, **une fois par jour et par article**. Ne comptent pas : les robots (Google, aperçus Facebook…), les animateurs et admins connectés.
 - Détail jour par jour : `/admin/` → **Lectures des articles**.
 - **Importer l'historique d'Azure** (90 derniers jours, à faire une fois) : `/admin/` → Lectures des articles → **Importer un export Azure (CSV)** ; la page donne la requête à coller dans Azure → Application Insights → Journaux, puis Exporter → CSV. Réimporter le même fichier ne double pas les chiffres.
+- **Statistiques de lecture** : `/admin/` → Lectures des articles → **Statistiques de lecture** : totaux sur 7, 30 et 90 jours et depuis le début, lectures par semaine (26 semaines), démarrage des 6 derniers articles (7 premiers jours), et tableau de tous les articles triable par colonne.
 
 ### Alertes par email
 - Un email est envoyé à l'administrateur (`nedelec.stephane@yahoo.fr`, réglable avec la variable Azure `NOTIFICATION_ADMIN_EMAIL`) :

@@ -6,7 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 
-from core.lectures import articles_preferes, importer_csv
+from core.lectures import articles_preferes, importer_csv, statistiques
 from core.models import LectureJour, Post
 from core.tests.helpers import cat
 
@@ -96,6 +96,52 @@ def test_section_accueil(client):
     page = client.get("/").content.decode()
     assert "Les préférés des affamés" in page and "Le phoque du port" in page
     assert page.index("Les préférés des affamés") < page.index("lettre des affamés")
+
+
+# ------------------------------------------------------------------ statistiques
+
+@pytest.mark.django_db
+def test_statistiques_totaux_tri_et_semaines():
+    aujourdhui = timezone.localdate()
+    a, b = _post("Alpha"), _post("Beta")
+    brouillon = _post("Brouillon", status=Post.Status.DRAFT)
+    LectureJour.objects.create(post=a, jour=aujourdhui, nb=2)
+    LectureJour.objects.create(post=a, jour=aujourdhui - timedelta(days=40), nb=10)
+    LectureJour.objects.create(post=b, jour=aujourdhui - timedelta(days=3), nb=5)
+    LectureJour.objects.create(post=brouillon, jour=aujourdhui, nb=99)
+
+    stats = statistiques()
+    assert stats["articles"] == [b, a]  # tri par défaut : 30 jours
+    lu = stats["articles"][1]
+    assert (lu.l7, lu.l30, lu.l90, lu.total) == (2, 2, 12, 12)
+    assert stats["totaux"] == {"l7": 7, "l30": 7, "l90": 17, "total": 17}
+    assert len(stats["courbe"]) == 26 and stats["courbe"][-1]["debut"].weekday() == 0
+    assert sum(s["nb"] for s in stats["courbe"]) == 17
+
+    assert statistiques(tri="-total")["articles"] == [a, b]
+    assert statistiques(tri="titre")["articles"] == [a, b]
+    assert statistiques(tri="n'importe quoi")["tri"] == "-l30"
+
+
+@pytest.mark.django_db
+def test_statistiques_demarrage_des_articles():
+    article = _post("Nouveau")
+    publie = timezone.localdate(article.created_at)
+    LectureJour.objects.create(post=article, jour=publie, nb=4)
+    debut = statistiques()["debuts"][0]
+    assert debut["jours"][0] == 4 and debut["total"] == 4 and debut["en_cours"]
+
+
+@pytest.mark.django_db
+def test_page_statistiques_admin(admin_client, client):
+    article = _post("Le phoque du port")
+    LectureJour.objects.create(post=article, jour=timezone.localdate(), nb=3)
+    url = reverse("admin:core_lecturejour_statistiques")
+    page = admin_client.get(url, {"tri": "-total"}).content.decode()
+    assert "Statistiques de lecture" in page and "Le phoque du port" in page
+    assert "Statistiques de lecture" in admin_client.get(
+        reverse("admin:core_lecturejour_changelist")).content.decode()
+    assert client.get(url).status_code == 302
 
 
 # ------------------------------------------------------------------ import Azure

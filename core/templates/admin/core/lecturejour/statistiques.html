@@ -1,0 +1,90 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  .stats { max-width: 1100px; }
+  .stats h2 { margin: 32px 0 12px; font-size: 1.1rem; }
+  .stats-note { color: var(--body-quiet-color); margin: 4px 0 16px; }
+  .stats-tuiles { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stats-tuile { flex: 1 1 160px; border: 1px solid var(--hairline-color); border-radius: 6px; padding: 12px 16px; }
+  .stats-tuile b { display: block; font-size: 1.8rem; line-height: 1.2; }
+  .stats-tuile span { color: var(--body-quiet-color); }
+  .stats-courbe { display: flex; align-items: flex-end; gap: 3px; height: 140px; border-bottom: 1px solid var(--hairline-color); }
+  .stats-courbe div { flex: 1; background: #8d4e2a; min-height: 1px; border-radius: 2px 2px 0 0; }
+  .stats-courbe div:hover { background: #211a15; }
+  .stats-axe { display: flex; justify-content: space-between; color: var(--body-quiet-color); font-size: .8rem; margin-top: 4px; }
+  .stats table { width: 100%; }
+  .stats td.n, .stats th.n { text-align: right; white-space: nowrap; }
+  .stats th a { color: inherit; }
+  .stats td.zero { color: var(--body-quiet-color); }
+  .stats .encours { color: var(--body-quiet-color); font-style: italic; }
+</style>
+{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a> ›
+  <a href="{% url 'admin:core_lecturejour_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a> ›
+  Statistiques
+</div>
+{% endblock %}
+{% block content %}
+<div class="stats">
+  <p class="stats-note">Une lecture = un visiteur qui ouvre un article dans la journée.
+    Ne comptent pas : les robots, les animateurs et administrateurs connectés.
+    Avant le 2 décembre 2026, les chiffres viennent de l'import Azure (90 jours au plus).</p>
+
+  <div class="stats-tuiles">
+    <div class="stats-tuile"><b>{{ totaux.l7 }}</b><span>lectures sur 7 jours</span></div>
+    <div class="stats-tuile"><b>{{ totaux.l30 }}</b><span>lectures sur 30 jours</span></div>
+    <div class="stats-tuile"><b>{{ totaux.l90 }}</b><span>lectures sur 90 jours</span></div>
+    <div class="stats-tuile"><b>{{ totaux.total }}</b><span>lectures depuis le début</span></div>
+  </div>
+
+  <h2>Lectures par semaine</h2>
+  <p class="stats-note">26 dernières semaines, du lundi au dimanche (meilleure semaine : {{ max_semaine }} lectures).</p>
+  <div class="stats-courbe">
+    {% for s in courbe %}<div style="height:{{ s.hauteur }}%" title="Semaine du {{ s.debut|date:'j F Y' }} : {{ s.nb }} lecture{{ s.nb|pluralize }}"></div>{% endfor %}
+  </div>
+  <div class="stats-axe"><span>{{ courbe.0.debut|date:"j M Y" }}</span><span>cette semaine</span></div>
+
+  <h2>Démarrage des derniers articles</h2>
+  <p class="stats-note">Lectures sur les 7 premiers jours après la publication (J1 = jour de publication).</p>
+  <table>
+    <thead><tr><th>Article</th><th>Publié le</th>
+      {% for i in "1234567" %}<th class="n">J{{ i }}</th>{% endfor %}<th class="n">Total</th></tr></thead>
+    <tbody>
+    {% for d in debuts %}
+      <tr>
+        <td><a href="{{ d.post.get_absolute_url }}" target="_blank" rel="noopener">{{ d.post.title }}</a>
+          {% if d.en_cours %}<span class="encours">(en cours)</span>{% endif %}</td>
+        <td>{{ d.publie|date:"d/m/Y" }}</td>
+        {% for nb in d.jours %}<td class="n{% if not nb %} zero{% endif %}">{{ nb }}</td>{% endfor %}
+        <td class="n"><b>{{ d.total }}</b></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Tous les articles publiés</h2>
+  <p class="stats-note">Cliquer sur un titre de colonne pour trier.</p>
+  <table>
+    <thead><tr>
+      {% for c in colonnes %}<th{% if not forloop.first and not forloop.counter == 2 %} class="n"{% endif %}><a href="?tri={{ c.tri }}">{{ c.libelle }}</a> {{ c.fleche }}</th>{% endfor %}
+    </tr></thead>
+    <tbody>
+    {% for p in articles %}
+      <tr>
+        <td><a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">{{ p.title }}</a>
+          <span class="stats-note">· {{ p.category }}</span></td>
+        <td>{{ p.created_at|date:"d/m/Y" }}</td>
+        <td class="n{% if not p.l7 %} zero{% endif %}">{{ p.l7 }}</td>
+        <td class="n{% if not p.l30 %} zero{% endif %}">{{ p.l30 }}</td>
+        <td class="n{% if not p.l90 %} zero{% endif %}">{{ p.l90 }}</td>
+        <td class="n"><b>{{ p.total }}</b></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">Aucun article publié.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

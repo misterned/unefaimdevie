@@ -171,7 +171,19 @@ class LectureJourAdmin(admin.ModelAdmin):
         return [
             path("importer/", self.admin_site.admin_view(self.importer),
                  name="core_lecturejour_importer"),
+            path("statistiques/", self.admin_site.admin_view(self.statistiques),
+                 name="core_lecturejour_statistiques"),
         ] + super().get_urls()
+
+    def statistiques(self, request):
+        from .lectures import statistiques
+
+        if not request.user.is_staff:
+            return redirect("admin:index")
+        contexte = {**self.admin_site.each_context(request), "opts": self.model._meta,
+                    "title": "Statistiques de lecture",
+                    **statistiques(tri=request.GET.get("tri", "-l30"))}
+        return TemplateResponse(request, "admin/core/lecturejour/statistiques.html", contexte)
 
     def importer(self, request):
         from .lectures import importer_csv

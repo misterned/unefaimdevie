@@ -20,6 +20,8 @@
 | where chemin matches regex @"^/post/\d+/$"
 | summarize vues = dcount(user_Id) by jour = format_datetime(timestamp, "yyyy-MM-dd"), chemin
 | order by jour asc</pre>
+  <p>Si la table <code>pageViews</code> est inconnue (espace de travail Log Analytics), utiliser :</p>
+<pre style="background:#f6f6f6;padding:12px;overflow:auto">AppPageViews | where TimeGenerated > ago(90d) | extend chemin = tostring(parse_url(Url).Path) | where chemin matches regex @"^/post/\d+/$" | summarize vues = dcount(UserId) by jour = format_datetime(TimeGenerated, "yyyy-MM-dd"), chemin | order by jour asc</pre>
   <p>Réimporter le même fichier ne double pas les chiffres : pour chaque jour, la plus grande valeur est gardée.</p>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
