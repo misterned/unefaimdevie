@@ -2,20 +2,30 @@
 {% load static %}
 
 {% block title %}
-  {% if current_category %}{{ current_category }} — {% endif %}Articles — Une faim de vie
+  {% if recherche %}Recherche « {{ recherche }} » — {% elif current_category %}{{ current_category }} — {% endif %}Articles — Une faim de vie
 {% endblock %}
 
 {% block content %}
 
 <div class="lo-section-wrap">
 
+  <!-- Recherche -->
+  <form method="get" action="{% url 'post-list' %}" role="search" class="lo-search" id="recherche">
+    <label for="lo-search-input" class="lo-visually-hidden">Rechercher dans les articles</label>
+    <input type="search" id="lo-search-input" name="q" value="{{ recherche }}"
+           placeholder="Rechercher un article (mot, lieu, personne…)" class="lo-search__input" />
+    <button type="submit" class="lo-search__btn">Rechercher</button>
+  </form>
+
   <!-- Titre de rubrique -->
   <div class="lo-section-header">
     <span class="lo-section-header__label">
-      {% if current_category %}{{ current_category }}{% elif current_rubrique %}{{ current_rubrique.nom }}{% else %}Tous les articles{% endif %}
+      {% if recherche %}{{ paginator.count|default:0 }} résultat{{ paginator.count|pluralize }} pour « {{ recherche }} »{% elif current_category %}{{ current_category }}{% elif current_rubrique %}{{ current_rubrique.nom }}{% else %}Tous les articles{% endif %}
     </span>
     <div class="lo-section-header__rule"></div>
-    {% if current_category %}
+    {% if recherche %}
+      <a href="{% url 'post-list' %}" class="lo-section-header__link">Effacer la recherche →</a>
+    {% elif current_category %}
       <a href="?groupe={{ current_group }}" class="lo-section-header__link">Tout voir →</a>
     {% endif %}
   </div>
@@ -37,47 +47,15 @@
   <div class="lo-grid" style="margin-bottom: 64px;">
     {% for post in posts %}
 
-      {% if forloop.first and not current_category %}
-      <!-- Premier article en featured -->
-      <a href="{{ post.get_absolute_url }}" class="lo-card lo-card--featured">
-        <div class="lo-card__img-wrap">
-          {% if post.image %}
-            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="lo-card__img" />
-          {% else %}
-            <div style="height:100%;" class="lo-img-placeholder"></div>
-          {% endif %}
-        </div>
-        <div class="lo-card__body">
-          {% if post.category %}
-            <div class="lo-card__cat">{{ post.category }}</div>
-          {% endif %}
-          <h2 class="lo-card__title">{{ post.title }}</h2>
-          <div class="lo-card__meta">{{ post.created_at|date:"j F Y" }}</div>
-        </div>
-      </a>
-
+      {% if forloop.first and not current_category and not recherche and not page_obj.has_previous %}
+        {% include "posts/_carte.html" with featured=True %}
       {% else %}
-      <a href="{{ post.get_absolute_url }}" class="lo-card">
-        <div class="lo-card__img-wrap">
-          {% if post.image %}
-            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="lo-card__img" />
-          {% else %}
-            <div style="aspect-ratio:3/2;" class="lo-img-placeholder"></div>
-          {% endif %}
-        </div>
-        <div class="lo-card__body">
-          {% if post.category %}
-            <div class="lo-card__cat">{{ post.category }}</div>
-          {% endif %}
-          <h2 class="lo-card__title">{{ post.title }}</h2>
-          <div class="lo-card__meta">{{ post.created_at|date:"j F Y" }}</div>
-        </div>
-      </a>
+        {% include "posts/_carte.html" %}
       {% endif %}
 
     {% empty %}
       <p style="padding: 48px; grid-column: 1/-1; color: var(--lo-ink-lt);">
-        Aucun article trouvé.
+        {% if recherche %}Aucun article ne contient « {{ recherche }} ». Essayez un autre mot, ou moins de mots.{% else %}Aucun article trouvé.{% endif %}
       </p>
     {% endfor %}
   </div>
@@ -86,14 +64,14 @@
   {% if is_paginated %}
   <div style="display:flex; justify-content:center; gap:12px; padding-bottom:64px; font-family:var(--lo-font-body); font-size:13px; letter-spacing:0.1em;">
     {% if page_obj.has_previous %}
-      <a href="?page={{ page_obj.previous_page_number }}"
+      <a href="?{% if filtres_url %}{{ filtres_url }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
          style="color:var(--lo-terra); text-decoration:none;">← Précédent</a>
     {% endif %}
     <span style="color:var(--lo-ink-lt);">
       Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
     </span>
     {% if page_obj.has_next %}
-      <a href="?page={{ page_obj.next_page_number }}"
+      <a href="?{% if filtres_url %}{{ filtres_url }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
          style="color:var(--lo-terra); text-decoration:none;">Suivant →</a>
     {% endif %}
   </div>

@@ -6,6 +6,8 @@
 - Consulte les publicités validées.
 - Peut déposer un commentaire sans créer de compte.
 - Peut proposer une publicité sans créer de compte.
+- Peut rechercher dans les articles : loupe du menu ou champ en haut de `/posts/`. Les accents et majuscules sont ignorés ; tous les mots tapés doivent figurer dans l'article (titre, catégorie, résumé ou texte).
+- En bas de chaque article, « À lire aussi » propose 3 articles : même catégorie d'abord, puis même rubrique, puis les plus récents.
 
 ### Ajouter un commentaire
 1. Ouvrir un article.

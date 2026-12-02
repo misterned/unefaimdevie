@@ -11,6 +11,7 @@ from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import AdvertisementForm, CommentForm, PostForm
 from .models import Advertisement, Comment, Post, Rubrique
+from .search import articles_lies, rechercher
 from .services import (
     can_manage_post,
     can_moderate_comment,
@@ -52,7 +53,7 @@ class HomeView(ListView):
 
 
 class PostListView(ListView):
-    """Vue liste des posts publiés, avec filtrage par catégorie."""
+    """Vue liste des posts publiés, avec filtrage par catégorie et recherche (?q=)."""
     model = Post
     template_name = "posts/post_list.html"
     context_object_name = "posts"
@@ -66,6 +67,9 @@ class PostListView(ListView):
             qs = qs.filter(category__rubrique=self.rubrique)
         if categorie:
             qs = qs.filter(category__nom__iexact=categorie)
+        self.recherche = self.request.GET.get("q", "").strip()
+        if self.recherche:
+            qs = rechercher(qs, self.recherche)
         return qs
 
     def get_context_data(self, **kwargs):
@@ -76,6 +80,11 @@ class PostListView(ListView):
         context["group_categories"] = (
             list(self.rubrique.categories.all()) if self.rubrique else []
         )
+        context["recherche"] = self.recherche
+        # Filtres à conserver dans les liens de pagination.
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context["filtres_url"] = params.urlencode()
         return context
 
 
@@ -96,6 +105,7 @@ class PostDetailView(DetailView):
         context["next_post"] = (
             published.filter(created_at__gt=self.object.created_at).order_by("created_at").first()
         )
+        context["articles_lies"] = articles_lies(self.object)
         return context
 
 

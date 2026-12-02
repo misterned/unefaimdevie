@@ -114,6 +114,21 @@
     </section>
     {% endif %}
 
+    <!-- ── Articles liés ── -->
+    {% if articles_lies %}
+    <section class="lo-related" aria-label="À lire aussi">
+      <div class="lo-section-header" style="padding-top: 0;">
+        <span class="lo-section-header__label">À lire aussi</span>
+        <div class="lo-section-header__rule"></div>
+      </div>
+      <div class="lo-grid lo-related__grid">
+        {% for post in articles_lies %}
+          {% include "posts/_carte.html" %}
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
     <!-- ── Navigation entre articles ── -->
     {% if previous_post or next_post %}
     <nav style="

@@ -47,9 +47,11 @@
             <li><a href="{% url 'post-list' %}?groupe={{ rubrique.slug }}" {% if request.GET.groupe == rubrique.slug %}class="active"{% endif %}>{{ rubrique.nom }}</a></li>
             <li><span class="lo-header__nav-sep"></span></li>
             {% endfor %}
-            <li><a href="{% url 'post-list' %}" {% if request.resolver_match.url_name == 'post-list' and not request.GET.categorie %}class="active"{% endif %}>Tous les articles</a></li>
+            <li><a href="{% url 'post-list' %}" {% if request.resolver_match.url_name == 'post-list' and not request.GET.categorie and not request.GET.groupe and not request.GET.q %}class="active"{% endif %}>Tous les articles</a></li>
             <li><span class="lo-header__nav-sep"></span></li>
             <li><a href="{% url 'ad-list' %}" {% if request.resolver_match.url_name == 'ad-list' %}class="active"{% endif %}>Publicités</a></li>
+            <li><span class="lo-header__nav-sep"></span></li>
+            <li><a href="{% url 'post-list' %}#recherche" class="lo-nav-search{% if request.GET.q %} active{% endif %}" aria-label="Rechercher dans les articles" title="Rechercher"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><span class="lo-nav-search__label">Rechercher</span></a></li>
         </ul>
       </nav>
 
