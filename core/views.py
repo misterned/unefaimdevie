@@ -97,6 +97,12 @@ class PostDetailView(DetailView):
     template_name = "posts/post_detail.html"
     context_object_name = "post"
 
+    def get_queryset(self):
+        """Les brouillons ne sont visibles que des animateurs et admins (404 pour les autres)."""
+        if user_is_animateur(self.request.user):
+            return Post.objects.all()
+        return Post.objects.filter(status=Post.Status.PUBLISHED)
+
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
         return compter_lecture(request, response, self.object)

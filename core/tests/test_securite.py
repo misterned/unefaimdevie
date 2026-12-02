@@ -41,3 +41,19 @@ def test_reglages_https_par_defaut_hors_debug(monkeypatch):
     finally:
         monkeypatch.undo()
         importlib.reload(reglages)
+
+
+@pytest.mark.django_db
+def test_brouillon_invisible_pour_le_public(client, admin_client):
+    from django.contrib.auth import get_user_model
+
+    from core.models import Post
+    from core.tests.helpers import cat
+
+    auteur = get_user_model().objects.create_user("auteur", password="x")
+    brouillon = Post.objects.create(title="Secret", slug="secret", author=auteur, body="<p>x</p>",
+                                    category=cat("Mer"), status=Post.Status.DRAFT)
+    assert client.get(brouillon.get_absolute_url()).status_code == 404
+    client.force_login(auteur)  # simple compte, ni animateur ni admin
+    assert client.get(brouillon.get_absolute_url()).status_code == 404
+    assert admin_client.get(brouillon.get_absolute_url()).status_code == 200
