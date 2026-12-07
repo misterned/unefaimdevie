@@ -11,9 +11,13 @@ _log_extra: dict = {}
 if _os.path.isdir('/home/LogFiles'):
     _log_handlers.append('file')
     _log_extra = {
+        # Taille plafonnée (3 × 10 Mo) : un fichier sans limite a déjà rempli les 10 Go
+        # du disque /home, ce qui bloquait l'envoi d'images et l'écriture de la base.
         'file': {
-            'class': 'logging.FileHandler',
+            'class': 'logging.handlers.RotatingFileHandler',
             'filename': '/home/LogFiles/django.log',
+            'maxBytes': 10 * 1024 * 1024,
+            'backupCount': 3,
             'encoding': 'utf-8',
         },
     }
@@ -26,6 +30,13 @@ LOGGING = {
             'class': 'logging.StreamHandler',
         },
         **_log_extra,
+    },
+    'loggers': {
+        # L'agent Application Insights d'Azure journalise chaque envoi de télémétrie
+        # (requête + en-têtes) au niveau INFO : des Go de bruit. On ne garde que les alertes.
+        'azure': {'level': 'WARNING'},
+        'opentelemetry': {'level': 'WARNING'},
+        'urllib3': {'level': 'WARNING'},
     },
     'root': {
         'handlers': _log_handlers,
