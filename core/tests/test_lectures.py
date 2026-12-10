@@ -47,6 +47,20 @@ def test_cookie_garde_plusieurs_articles(client):
 
 
 @pytest.mark.django_db
+def test_base_occupee_n_empeche_pas_d_afficher_l_article(client, monkeypatch):
+    from django.db import OperationalError
+
+    def base_verrouillee(*args, **kwargs):
+        raise OperationalError("database is locked")
+
+    monkeypatch.setattr("core.lectures.incrementer", base_verrouillee)
+    article = _post("Le port")
+    reponse = client.get(article.get_absolute_url(), **NAVIGATEUR)
+    assert reponse.status_code == 200
+    assert "lus" not in reponse.cookies  # pas comptée : sera retentée à la prochaine visite
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("agent", ["Googlebot/2.1", "facebookexternalhit/1.1", "curl/8.0", ""])
 def test_robots_non_comptes(client, agent):
     article = _post("Le port")

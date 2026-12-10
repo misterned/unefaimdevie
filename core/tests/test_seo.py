@@ -31,7 +31,9 @@ def test_adresse_parlante_et_redirections(client):
     article = _post("Les bêtises du Gogo")
     assert article.get_absolute_url() == f"/post/{article.pk}/les-betises-du-gogo/"
 
-    for ancienne in (f"/post/{article.pk}/", f"/post/{article.pk}/mauvais-titre/"):
+    for ancienne in (f"/post/{article.pk}/", f"/post/{article.pk}/mauvais-titre/",
+                     f"/post/{article.pk}/les-betises-du-gogo/%F0%9F%91%87",  # « 👇 » collé
+                     f"/post/{article.pk}/les-betises-du-gogo/a/b/"):
         reponse = client.get(ancienne, **NAVIGATEUR)
         assert reponse.status_code == 301
         assert reponse["Location"] == article.get_absolute_url()

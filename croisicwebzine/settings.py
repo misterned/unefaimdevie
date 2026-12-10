@@ -197,6 +197,9 @@ else:
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': sqlite_path,
+            # Attendre jusqu'à 20 s qu'une écriture se termine (5 s par défaut) : sur Azure
+            # le fichier est sur un partage réseau, lent à verrouiller.
+            'OPTIONS': {'timeout': 20},
         }
     }
 

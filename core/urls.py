@@ -39,5 +39,7 @@ urlpatterns = [
     ),
     # En dernier : /post/<pk>/edit/ et /post/<pk>/comment/ doivent passer avant.
     path("post/<int:pk>/<str:slug>/", PostDetailView.as_view(), name="post-detail"),
+    # Lien abîmé, p. ex. « …/partie-2/👇 » collé sur Facebook : redirigé vers l'article.
+    path("post/<int:pk>/<str:slug>/<path:reste>", PostDetailView.as_view()),
 ]
 urlpatterns += email_urlpatterns

@@ -7,16 +7,19 @@ Ne comptent pas : les robots, les préchargements, les animateurs/admins connect
 """
 import csv
 import io
+import logging
 import re
 from datetime import timedelta
 
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import F, Q, Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .models import LectureJour, Post
 from .services import user_is_animateur
+
+logger = logging.getLogger(__name__)
 
 COOKIE = "lus"
 ROBOTS = re.compile(
@@ -65,10 +68,16 @@ def compter_lecture(request, response, post):
     if post.pk in lus:
         return response
     try:
-        with transaction.atomic():
+        try:
+            with transaction.atomic():
+                incrementer(post, aujourdhui)
+        except IntegrityError:  # deux visites simultanées ont créé la ligne du jour
             incrementer(post, aujourdhui)
-    except IntegrityError:  # deux visites simultanées ont créé la ligne du jour
-        incrementer(post, aujourdhui)
+    except DatabaseError:
+        # Base occupée (SQLite « database is locked ») : on perd une lecture, mais la page
+        # s'affiche. Sans cela, visiteurs et Google recevaient une erreur 500.
+        logger.warning("Lecture non comptée (article %s) : base occupée", post.pk, exc_info=True)
+        return response
     lus.add(post.pk)
     minuit = timezone.localtime().replace(hour=23, minute=59, second=59)
     secondes = max(int((minuit - timezone.localtime()).total_seconds()), 60)
