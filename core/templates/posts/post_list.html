@@ -19,9 +19,9 @@
 
   <!-- Titre de rubrique -->
   <div class="lo-section-header">
-    <span class="lo-section-header__label">
+    <h1 class="lo-section-header__label">
       {% if recherche %}{% if paginator.count %}{{ paginator.count }} résultat{{ paginator.count|pluralize }}{% else %}Aucun résultat{% endif %} pour « {{ recherche }} »{% elif current_category %}{{ current_category }}{% elif current_rubrique %}{{ current_rubrique.nom }}{% else %}Tous les articles{% endif %}
-    </span>
+    </h1>
     <div class="lo-section-header__rule"></div>
     {% if recherche %}
       <a href="{% url 'post-list' %}" class="lo-section-header__link">Effacer la recherche →</a>
@@ -29,6 +29,10 @@
       <a href="?groupe={{ current_group }}" class="lo-section-header__link">Tout voir →</a>
     {% endif %}
   </div>
+
+  {% if presentation %}
+  <p class="lo-list-intro">{{ presentation }}</p>
+  {% endif %}
 
   <!-- Filtres par catégorie -->
   {% if group_categories %}

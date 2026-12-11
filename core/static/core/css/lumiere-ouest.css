@@ -200,6 +200,9 @@ body {
 }
 
 .lo-section-header__label {
+  margin: 0;
+  font-weight: inherit;
+  font-family: inherit;
   font-size: 11px;
   letter-spacing: 0.20em;
   text-transform: uppercase;
@@ -875,6 +878,15 @@ body {
 .lo-search__btn:hover { opacity: 0.85; }
 
 .lo-search + .lo-section-header .lo-section-header__label { white-space: normal; }
+
+/* Présentation d'une rubrique ou catégorie, sous son titre */
+.lo-list-intro {
+  max-width: 720px;
+  margin: -8px 0 28px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--lo-ink);
+}
 
 .lo-related {
   margin-top: 56px;

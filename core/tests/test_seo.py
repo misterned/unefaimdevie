@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
-from core.models import LectureJour, Post, Rubrique
+from core.models import Categorie, LectureJour, Post, Rubrique
 from core.tests.helpers import cat
 
 NAVIGATEUR = {"HTTP_USER_AGENT": "Mozilla/5.0 (Windows NT 10.0) Chrome/130 Safari/537.36"}
@@ -95,6 +95,43 @@ def test_balises_des_listes(client):
 
     rubrique = client.get("/posts/", {"groupe": "mer", "page": "1"}).content.decode()
     assert '<link rel="canonical" href="https://unefaimdevie.fr/posts/?groupe=mer"' in rubrique
+
+
+@pytest.mark.django_db
+def test_presentation_des_rubriques_et_categories(client):
+    rubrique = Rubrique.objects.create(nom="Nature", slug="nature",
+                                       presentation="La nature au Croisic :\n le Traict.")
+    faune = cat("Bestioles")
+    faune.rubrique, faune.presentation = rubrique, "Les oiseaux du Croisic."
+    faune.save()
+    Categorie.objects.create(nom="Plantes", rubrique=rubrique)
+
+    page = client.get("/posts/", {"groupe": "nature"}).content.decode()
+    assert '<p class="lo-list-intro">La nature au Croisic : le Traict.</p>' in page
+    assert _meta(page, "description") == "La nature au Croisic : le Traict."
+    assert re.search(r"<h1[^>]*>\s*Nature\s*</h1>", page)
+
+    page = client.get("/posts/", {"groupe": "nature", "categorie": "bestioles"}).content.decode()
+    assert _meta(page, "description") == "Les oiseaux du Croisic."
+
+    # Catégorie sans présentation : rien d'affiché, description par défaut du site.
+    page = client.get("/posts/", {"groupe": "nature", "categorie": "Plantes"}).content.decode()
+    assert "lo-list-intro" not in page
+    assert "webzine" in _meta(page, "description")
+
+    # Recherche : pas de présentation.
+    page = client.get("/posts/", {"groupe": "nature", "q": "x"}).content.decode()
+    assert "lo-list-intro" not in page
+
+
+@pytest.mark.django_db
+def test_textes_de_presentation_pre_remplis():
+    """La migration a rempli les rubriques et catégories existantes du site."""
+    from importlib import import_module
+    textes = import_module("core.migrations.0010_presentation_textes")
+    assert "Croisic" in textes.RUBRIQUES["Mer"]
+    assert all("Croisic" in t for t in {**textes.RUBRIQUES, **textes.CATEGORIES}.values())
+    assert all(len(t) <= 300 for t in textes.CATEGORIES.values())
 
 
 # ------------------------------------------------------------------ sitemap, robots, rss

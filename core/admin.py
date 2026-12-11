@@ -34,8 +34,14 @@ class AdvertisementAdminForm(forms.ModelForm):
 
 class CategorieInline(admin.TabularInline):
     model = Categorie
-    fields = ("nom", "ordre")
+    fields = ("nom", "ordre", "presentation")
     extra = 1
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        champ = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "presentation":
+            champ.widget.attrs.update(rows=3, cols=60)
+        return champ
 
 
 @admin.register(Rubrique)

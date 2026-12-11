@@ -15,7 +15,7 @@ from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from .alertes import alerter_nouveau_commentaire
 from .forms import AdvertisementForm, CommentForm, PostForm
 from .lectures import articles_preferes, compter_lecture
-from .models import Advertisement, Comment, Post, Rubrique
+from .models import Advertisement, Categorie, Comment, Post, Rubrique
 from .search import articles_lies, rechercher
 from .seo import contexte_accueil, contexte_article, url_absolue
 from .services import (
@@ -73,8 +73,10 @@ class PostListView(ListView):
         categorie = self.request.GET.get("categorie", "").strip()
         if self.rubrique:
             qs = qs.filter(category__rubrique=self.rubrique)
+        self.categorie = None
         if categorie:
             qs = qs.filter(category__nom__iexact=categorie)
+            self.categorie = Categorie.objects.filter(nom__iexact=categorie).first()
         self.recherche = self.request.GET.get("q", "").strip()
         if self.recherche:
             qs = rechercher(qs, self.recherche)
@@ -100,6 +102,13 @@ class PostListView(ListView):
         if self.recherche:
             context["page_robots"] = "noindex,follow"
             canonique = {}
+        else:
+            # Présentation de la catégorie, sinon de la rubrique : affichée et reprise par Google.
+            source = self.categorie if get.get("categorie", "").strip() else self.rubrique
+            presentation = " ".join((source.presentation if source else "").split())
+            if presentation:
+                context["presentation"] = presentation
+                context["page_description"] = presentation
         query = urlencode(canonique)
         context["page_canonical"] = url_absolue(self.request.path + (f"?{query}" if query else ""))
         titre = context["current_category"] or (self.rubrique.nom if self.rubrique else "")

@@ -14,6 +14,13 @@ from .sanitize import clean_ad_html, clean_post_html, clean_powerbi_embed
 from .services import get_user_identifier
 
 
+AIDE_PRESENTATION = (
+    "Quelques lignes affichées en haut de la page de liste et reprises par Google sous le "
+    "titre. Nommez « Le Croisic » et les sujets précis (lieux, oiseaux…). "
+    "La première phrase compte le plus : Google en montre environ 160 caractères."
+)
+
+
 class Rubrique(models.Model):
     """Grande rubrique du menu (Vie locale, Culture, Mer…)."""
 
@@ -23,6 +30,7 @@ class Rubrique(models.Model):
     )
     ordre = models.PositiveSmallIntegerField(default=0, help_text="Position dans le menu")
     dans_menu = models.BooleanField("Afficher dans le menu", default=True)
+    presentation = models.TextField("Présentation", blank=True, help_text=AIDE_PRESENTATION)
 
     class Meta:
         ordering = ["ordre", "nom"]
@@ -53,6 +61,7 @@ class Categorie(models.Model):
         related_name="categories",
     )
     ordre = models.PositiveSmallIntegerField(default=0)
+    presentation = models.TextField("Présentation", blank=True, help_text=AIDE_PRESENTATION)
 
     objects = CategorieManager()
 
