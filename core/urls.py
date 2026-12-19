@@ -23,6 +23,11 @@ urlpatterns = [
     path("post/<int:pk>/", PostDetailView.as_view(), name="post-detail-court"),
     path("post/<int:pk>/edit/", PostUpdateView.as_view(), name="post-update"),
     path("post/<int:pk>/comment/", CommentCreateView.as_view(), name="post-comment"),
+    path(
+        "post/<int:pk>/comment/<int:parent_pk>/",
+        CommentCreateView.as_view(),
+        name="post-comment-reply",
+    ),
     path("moderation/comments/", CommentModerationListView.as_view(), name="moderation-comments"),
     path(
         "moderation/comments/<int:pk>/<str:action>/",

@@ -3,9 +3,14 @@
 {% block title %}Commenter - Une faim de vie au Croisic{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-4">Proposer un commentaire</h1>
+<h1 class="h3 mb-4">{% if parent %}Répondre à {{ parent.display_author }}{% else %}Proposer un commentaire{% endif %}</h1>
 <p class="text-muted">Article concerné : {{ post.title }}</p>
-<p class="text-muted">Votre commentaire sera publié après validation par un modérateur.</p>
+{% if parent %}
+<blockquote style="margin: 0 0 16px; padding-left: 16px; border-left: 2px solid var(--lo-rule); overflow-wrap: anywhere;">
+    {{ parent.content|linebreaks }}
+</blockquote>
+{% endif %}
+<p class="text-muted">Votre {% if parent %}réponse sera publiée{% else %}commentaire sera publié{% endif %} après validation par un modérateur.</p>
 <form method="post" class="card card-body">
     {% csrf_token %}
     {{ form.as_p }}

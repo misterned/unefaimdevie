@@ -952,3 +952,39 @@ body {
   .lo-preferes .lo-section-header { flex-wrap: wrap; gap: 8px 20px; }
   .lo-preferes__periode { order: 3; width: 100%; }
 }
+
+/* ── Commentaires en fils de discussion ── */
+.lo-thread {
+  margin-bottom: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--lo-rule);
+}
+.lo-thread__replies {
+  margin-top: 24px;
+  padding-left: 24px;
+  border-left: 2px solid var(--lo-rule);
+}
+.lo-comment { scroll-margin-top: 120px; overflow-wrap: anywhere; }
+.lo-comment + .lo-comment { margin-top: 24px; }
+.lo-comment__meta {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--lo-ink-lt);
+}
+.lo-comment__meta strong { color: var(--lo-ink-mid); }
+.lo-comment__text { font-size: 15px; line-height: 1.7; color: var(--lo-ink-mid); }
+.lo-comment__text p { margin: 0 0 8px; }
+.lo-comment__reply {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--lo-terra);
+  text-decoration: none;
+}
+.lo-comment__reply:hover { text-decoration: underline; }
+.lo-comment__removed { margin: 0; font-size: 14px; font-style: italic; color: var(--lo-ink-lt); }
+@media (max-width: 540px) {
+  .lo-thread__replies { padding-left: 14px; }
+}

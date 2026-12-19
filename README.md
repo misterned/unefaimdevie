@@ -102,6 +102,7 @@ Les comptes animateurs sont créés par l'administration. Il n'existe pas d'insc
 - `/post/create/` : création post (animateur/admin)
 - `/post/<id>/edit/` : modification post (animateur/admin)
 - `/post/<id>/comment/` : commentaire visiteur
+- `/post/<id>/comment/<id commentaire>/` : réponse à un commentaire
 - `/moderation/comments/` : modération commentaires des articles de l'animateur
 - `/ads/` : publicités validées
 - `/ads/submit/` : soumission publicité

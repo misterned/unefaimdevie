@@ -13,6 +13,7 @@ from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .alertes import alerter_nouveau_commentaire
+from .discussions import fils_de_discussion
 from .forms import AdvertisementForm, CommentForm, PostForm
 from .lectures import articles_preferes, compter_lecture
 from .models import Advertisement, Categorie, Comment, Post, Rubrique
@@ -141,7 +142,7 @@ class PostDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["comments"] = self.object.comments.filter(status=Comment.Status.APPROVED)
+        context["fils"] = fils_de_discussion(self.object)
         context["can_edit_post"] = can_manage_post(self.request.user, self.object)
         published = Post.objects.filter(status=Post.Status.PUBLISHED).order_by("-created_at")
         context["previous_post"] = (
@@ -189,7 +190,7 @@ class PostUpdateView(AnimateurRequiredMixin, UpdateView):
 
 
 class CommentCreateView(CreateView):
-    """Vue création d'un commentaire sur un post."""
+    """Vue création d'un commentaire sur un post, ou d'une réponse à un commentaire validé."""
     model = Comment
     form_class = CommentForm
     template_name = "posts/comment_form.html"
@@ -197,12 +198,22 @@ class CommentCreateView(CreateView):
     def dispatch(self, request, *args, **kwargs):
         """Charge l'article cible avant de traiter la requête."""
         self.article = get_object_or_404(Post, pk=self.kwargs["pk"], status=Post.Status.PUBLISHED)
+        self.parent = None
+        if "parent_pk" in self.kwargs:
+            self.parent = get_object_or_404(
+                self.article.comments.select_related("author"),
+                pk=self.kwargs["parent_pk"],
+                status=Comment.Status.APPROVED,
+            )
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         """Ajoute le post au contexte du formulaire de commentaire."""
         context = super().get_context_data(**kwargs)
         context["post"] = self.article
+        context["parent"] = self.parent
+        if self.parent:
+            context["page_robots"] = "noindex,nofollow"
         return context
 
     def get_initial(self):
@@ -215,6 +226,7 @@ class CommentCreateView(CreateView):
 
     def form_valid(self, form):
         form.instance.post = self.article
+        form.instance.parent = self.parent
         form.instance.status = Comment.Status.PENDING
         if self.request.user.is_authenticated:
             form.instance.author = self.request.user
@@ -248,6 +260,7 @@ class CommentModerationListView(AnimateurRequiredMixin, ListView):
             "post",
             "author",
             "post__author",
+            "parent__author",
         )
         if not user_is_admin(self.request.user):
             queryset = queryset.filter(post__author=self.request.user)

@@ -16,6 +16,12 @@
 4. Valider.
 5. Le commentaire est placé en **en attente** de modération.
 
+### Répondre à un commentaire
+1. Sous le commentaire, cliquer sur **Répondre**.
+2. Remplir le même formulaire ; la réponse attend aussi la modération.
+3. Une fois validée, elle s'affiche en retrait dans le fil. Les fils vont du plus récent au plus ancien ; dans un fil, les réponses se lisent de la plus ancienne à la plus récente.
+4. Si un commentaire est rejeté ou supprimé après coup, ses réponses restent visibles sous la mention « Commentaire retiré ».
+
 ### Proposer une publicité commerçant
 1. Aller sur `/ads/submit/`.
 2. Compléter titre, commerçant, image (optionnelle), texte et tarif.

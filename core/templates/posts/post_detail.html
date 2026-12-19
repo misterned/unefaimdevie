@@ -94,21 +94,26 @@
     </div>
 
     <!-- Commentaires -->
-    {% if comments %}
-    <section style="margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--lo-rule);">
+    {% if fils %}
+    <section id="commentaires" style="margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--lo-rule);">
       <div class="lo-section-header" style="padding-top: 0;">
         <span class="lo-section-header__label">Commentaires</span>
         <div class="lo-section-header__rule"></div>
       </div>
-      {% for comment in comments %}
-      <div style="margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--lo-rule);">
-        <p style="font-size: 12px; letter-spacing: 0.08em; color: var(--lo-ink-lt); margin-bottom: 8px;">
-          <strong style="color: var(--lo-ink-mid);">{{ comment.display_author }}</strong>
-          · {{ comment.created_at|date:"j F Y" }}
-        </p>
-        <p style="font-size: 15px; line-height: 1.7; color: var(--lo-ink-mid); margin: 0;">
-          {{ comment.content|linebreaks }}
-        </p>
+      {% for fil in fils %}
+      <div class="lo-thread">
+        {% if fil.depart %}
+          {% include "posts/_commentaire.html" with comment=fil.depart en_reponse_a=None %}
+        {% else %}
+          <p class="lo-comment__removed">Commentaire retiré</p>
+        {% endif %}
+        {% if fil.reponses %}
+        <div class="lo-thread__replies">
+          {% for reponse in fil.reponses %}
+            {% include "posts/_commentaire.html" with comment=reponse.commentaire en_reponse_a=reponse.en_reponse_a %}
+          {% endfor %}
+        </div>
+        {% endif %}
       </div>
       {% endfor %}
     </section>
