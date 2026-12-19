@@ -1022,3 +1022,15 @@ body {
 .lo-form__field textarea { resize: vertical; }
 .lo-form__field input:focus, .lo-form__field textarea:focus { outline: 2px solid var(--lo-honey); outline-offset: 1px; }
 .lo-form .errorlist { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; color: oklch(45% 0.17 28); }
+
+/* ── Bandeau de confirmation ou d'erreur, en haut de page ── */
+.lo-message {
+  padding: 14px clamp(24px, 5vw, 80px);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--lo-ink);
+  background: var(--lo-sand);
+  border-bottom: 2px solid var(--lo-honey);
+}
+.lo-message--error { border-bottom-color: oklch(45% 0.17 28); }

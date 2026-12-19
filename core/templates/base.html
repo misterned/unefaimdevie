@@ -88,6 +88,10 @@
 
   <!-- ══ CONTENU PRINCIPAL ══ -->
   <main>
+    {# Seul le dernier message est affiché : les précédents, jamais lus, sont périmés. #}
+    {% for message in messages %}{% if forloop.last %}
+    <div class="lo-message lo-message--{{ message.level_tag }}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+    {% endif %}{% endfor %}
     {% block content %}{% endblock %}
   </main>
   <!-- ══ /CONTENU PRINCIPAL ══ -->
