@@ -1,19 +1,31 @@
 {% extends 'base.html' %}
 
-{% block title %}Commenter - Une faim de vie au Croisic{% endblock %}
+{% block title %}{% if parent %}Répondre{% else %}Commenter{% endif %} - Une faim de vie au Croisic{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-4">{% if parent %}Répondre à {{ parent.display_author }}{% else %}Proposer un commentaire{% endif %}</h1>
-<p class="text-muted">Article concerné : {{ post.title }}</p>
-{% if parent %}
-<blockquote style="margin: 0 0 16px; padding-left: 16px; border-left: 2px solid var(--lo-rule); overflow-wrap: anywhere;">
-    {{ parent.content|linebreaks }}
-</blockquote>
-{% endif %}
-<p class="text-muted">Votre {% if parent %}réponse sera publiée{% else %}commentaire sera publié{% endif %} après validation par un modérateur.</p>
-<form method="post" class="card card-body">
+<div class="lo-article__content">
+  <a href="{{ post.get_absolute_url }}" class="lo-article__back">Retour à l'article</a>
+
+  <h1 class="lo-article__title">{% if parent %}Répondre à {{ parent.display_author }}{% else %}Laisser un commentaire{% endif %}</h1>
+  <p class="lo-form__intro">Article : {{ post.title }}</p>
+
+  {% if parent %}
+  <blockquote class="lo-form__quote">{{ parent.content|linebreaks }}</blockquote>
+  {% endif %}
+
+  <form method="post" class="lo-form">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Soumettre</button>
-</form>
+    {{ form.non_field_errors }}
+    {% for field in form.visible_fields %}
+    <div class="lo-form__field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span>(facultatif)</span>{% endif %}</label>
+      {{ field }}
+      {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+      {{ field.errors }}
+    </div>
+    {% endfor %}
+    <p class="lo-form__note">Votre {% if parent %}réponse sera publiée{% else %}commentaire sera publié{% endif %} après validation par un modérateur.</p>
+    <button type="submit" class="lo-search__btn">Envoyer</button>
+  </form>
+</div>
 {% endblock %}

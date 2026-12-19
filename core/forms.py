@@ -71,10 +71,16 @@ class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ["author_name", "author_email", "content"]
+        labels = {
+            "author_name": "Votre nom",
+            "author_email": "Votre e-mail",
+            "content": "Votre message",
+        }
+        help_texts = {"author_email": "Il ne sera pas publié."}
         widgets = {
-            "author_name": forms.TextInput(attrs={"placeholder": "Votre nom"}),
-            "author_email": forms.EmailInput(attrs={"placeholder": "Votre email (optionnel)"}),
-            "content": forms.Textarea(attrs={"rows": 4, "placeholder": "Votre commentaire"}),
+            "author_name": forms.TextInput(attrs={"autocomplete": "name"}),
+            "author_email": forms.EmailInput(attrs={"autocomplete": "email"}),
+            "content": forms.Textarea(attrs={"rows": 6}),
         }
 
     def __init__(self, *args, **kwargs):
