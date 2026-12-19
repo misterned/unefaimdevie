@@ -199,6 +199,18 @@ class Comment(models.Model):
         REJECTED = "rejected", "Rejeté"
 
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comments")
+    # Commentaire auquel celui-ci répond. S'il est supprimé, l'identifiant est gardé exprès
+    # (DO_NOTHING, sans contrainte) : les réponses restent groupées sous « commentaire retiré ».
+    # L'objet visé peut donc ne plus exister : le lire avec select_related("parent").
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.DO_NOTHING,
+        db_constraint=False,
+        related_name="reponses",
+        verbose_name="En réponse à",
+        blank=True,
+        null=True,
+    )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

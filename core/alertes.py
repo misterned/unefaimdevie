@@ -10,6 +10,7 @@ from django.conf import settings
 from django.core.mail import EmailMessage
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import Truncator
 
 from core.models_email import EmailSubscriber
 
@@ -36,10 +37,17 @@ def alerter_nouveau_commentaire(commentaire):
     auteur = commentaire.author_name or "Anonyme"
     if commentaire.author_email:
         auteur += f" <{commentaire.author_email}>"
+    reponse = ""
+    if commentaire.parent:
+        reponse = (
+            f"En réponse à {commentaire.parent.display_author} :\n"
+            f"« {Truncator(commentaire.parent.content).chars(200)} »\n\n"
+        )
     texte = (
         f"Nouveau commentaire en attente de validation sur « {article.title} ».\n\n"
         f"Auteur : {auteur}\n"
         f"Date : {timezone.localtime(commentaire.created_at):%d/%m/%Y %H:%M}\n\n"
+        f"{reponse}"
         f"{commentaire.content}\n\n"
         f"Valider ou rejeter : {settings.SITE_URL}{reverse('moderation-comments')}\n"
         f"Article : {settings.SITE_URL}{article.get_absolute_url()}\n"

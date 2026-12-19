@@ -117,6 +117,7 @@ class CommentAdmin(admin.ModelAdmin):
     list_display = ("post", "display_author", "status", "created_at")
     list_filter = ("status", "created_at")
     search_fields = ("post__title", "author__username", "author_name", "author_email", "content")
+    readonly_fields = ("parent",)
 
     @admin.display(description="Auteur")
     def display_author(self, obj):

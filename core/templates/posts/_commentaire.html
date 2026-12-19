@@ -1,0 +1,12 @@
+{# Un commentaire validé. Variables : comment, post, en_reponse_a (facultatif). #}
+<div class="lo-comment" id="commentaire-{{ comment.pk }}">
+  <p class="lo-comment__meta">
+    <strong>{{ comment.display_author }}</strong>
+    · {{ comment.created_at|date:"j F Y" }}
+    {% if en_reponse_a %}· en réponse à {{ en_reponse_a }}{% endif %}
+  </p>
+  <div class="lo-comment__text">{{ comment.content|linebreaks }}</div>
+  <a class="lo-comment__reply" rel="nofollow"
+     href="{% url 'post-comment-reply' post.pk comment.pk %}"
+     aria-label="Répondre à {{ comment.display_author }}">Répondre</a>
+</div>

@@ -952,3 +952,85 @@ body {
   .lo-preferes .lo-section-header { flex-wrap: wrap; gap: 8px 20px; }
   .lo-preferes__periode { order: 3; width: 100%; }
 }
+
+/* ── Commentaires en fils de discussion ── */
+.lo-thread {
+  margin-bottom: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--lo-rule);
+}
+.lo-thread__replies {
+  margin-top: 24px;
+  padding-left: 24px;
+  border-left: 2px solid var(--lo-rule);
+}
+.lo-comment { scroll-margin-top: 120px; overflow-wrap: anywhere; }
+.lo-comment + .lo-comment { margin-top: 24px; }
+.lo-comment__meta {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--lo-ink-lt);
+}
+.lo-comment__meta strong { color: var(--lo-ink-mid); }
+.lo-comment__text { font-size: 15px; line-height: 1.7; color: var(--lo-ink-mid); }
+.lo-comment__text p { margin: 0 0 8px; }
+.lo-comment__reply {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--lo-terra);
+  text-decoration: none;
+}
+.lo-comment__reply:hover { text-decoration: underline; }
+.lo-comment__removed { margin: 0; font-size: 14px; font-style: italic; color: var(--lo-ink-lt); }
+@media (max-width: 540px) {
+  .lo-thread__replies { padding-left: 14px; }
+}
+
+/* ── Formulaire de commentaire ── */
+.lo-form__intro, .lo-form__note { font-size: 14px; line-height: 1.6; color: var(--lo-ink-lt); }
+.lo-form__intro { margin: 0 0 24px; }
+.lo-form__note { margin: 0 0 20px; }
+.lo-form__quote {
+  margin: 0 0 32px;
+  padding-left: 20px;
+  border-left: 2px solid var(--lo-honey);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--lo-ink-mid);
+  overflow-wrap: anywhere;
+}
+.lo-form__field { margin-bottom: 22px; }
+.lo-form__field label { display: block; margin-bottom: 6px; font-size: 14px; color: var(--lo-ink-mid); }
+.lo-form__field label span, .lo-form__field small { font-size: 13px; color: var(--lo-ink-lt); }
+.lo-form__field input, .lo-form__field textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 14px;
+  font-family: var(--lo-font-body);
+  font-size: 16px; /* en dessous, l'iPhone zoome sur le champ */
+  line-height: 1.6;
+  color: var(--lo-ink);
+  background: var(--lo-white);
+  border: 1px solid var(--lo-ink-lt);
+  border-radius: 2px;
+}
+.lo-form__field textarea { resize: vertical; }
+.lo-form__field input:focus, .lo-form__field textarea:focus { outline: 2px solid var(--lo-honey); outline-offset: 1px; }
+.lo-form .errorlist { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; color: oklch(45% 0.17 28); }
+
+/* ── Bandeau de confirmation ou d'erreur, en haut de page ── */
+.lo-message {
+  padding: 14px clamp(24px, 5vw, 80px);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--lo-ink);
+  background: var(--lo-sand);
+  border-bottom: 2px solid var(--lo-honey);
+}
+.lo-message--error { border-bottom-color: oklch(45% 0.17 28); }
