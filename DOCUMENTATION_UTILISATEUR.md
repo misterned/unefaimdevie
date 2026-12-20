@@ -9,6 +9,11 @@
 - Peut rechercher dans les articles : loupe du menu ou champ en haut de `/posts/`. Les accents et majuscules sont ignorés ; tous les mots tapés doivent figurer dans l'article (titre, catégorie, résumé ou texte).
 - En bas de chaque article, « À lire aussi » propose 3 articles : même catégorie d'abord, puis même rubrique, puis les plus récents.
 
+### Explorer la carte
+- `/carte/` montre les lieux évoqués dans les articles ; un clic sur un repère donne les articles liés. Le lien « Carte » du menu apparaît dès qu'un premier lieu est visible.
+- Trois fonds au choix : plan, photo aérienne actuelle, photo aérienne des années 1950-1965.
+- Sur téléphone, un doigt fait défiler la page, deux doigts déplacent la carte.
+
 ### Ajouter un commentaire
 1. Ouvrir un article.
 2. Cliquer sur **Commenter**.
@@ -86,6 +91,12 @@
 4. Depuis un article, le bouton **+** à côté du champ Catégorie crée une catégorie sans quitter la page.
 5. **Catégories** liste toutes les catégories et leur nombre d'articles ; une catégorie sans rubrique n'apparaît dans aucun filtre de rubrique : lui en attribuer une.
 6. Une catégorie utilisée par des articles ne peut pas être supprimée (changer d'abord la catégorie des articles).
+
+### Placer un lieu sur la carte
+1. `/admin/` → **Lieux** → **Ajouter** : donner un nom, puis cliquer sur la carte à l'endroit voulu (le repère se déplace aussi à la souris).
+2. Relier un ou plusieurs articles : la mini-carte apparaît en bas de ces articles. Un brouillon relié ne se voit pas avant sa publication.
+3. Indiquer l'**accès** : pour une propriété privée, la carte rappelle de regarder depuis la voie publique. Placer alors le repère sur la rue.
+4. Cocher **Visible sur la carte**. Sans coordonnées, l'enregistrement est refusé.
 
 ### Newsletter hebdomadaire
 - Chaque **vendredi à 18 h**, les abonnés reçoivent une lettre avec tous les articles publiés depuis la précédente (photo, résumé, lien). Publier un article n'envoie plus d'email immédiat.

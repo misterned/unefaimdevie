@@ -10,7 +10,7 @@ from django.urls import path
 from django.utils import timezone
 
 from .forms import QuillWidget
-from .models import Advertisement, Categorie, Comment, LectureJour, Post, Rubrique
+from .models import Advertisement, Categorie, Comment, LectureJour, Lieu, Post, Rubrique
 from .models_email import EmailSubscriber, NewsletterEnvoi
 
 
@@ -212,3 +212,17 @@ class LectureJourAdmin(admin.ModelAdmin):
         contexte = {**self.admin_site.each_context(request), "form": form,
                     "opts": self.model._meta, "title": "Importer les lectures depuis Azure"}
         return TemplateResponse(request, "admin/core/lecturejour/import.html", contexte)
+
+
+@admin.register(Lieu)
+class LieuAdmin(admin.ModelAdmin):
+    """Lieux de la carte ; un clic sur la carte du formulaire remplit les coordonnées."""
+    list_display = ("nom", "epoque", "precision", "acces", "publie")
+    list_filter = ("publie", "acces")
+    search_fields = ("nom", "description", "articles__title")
+    prepopulated_fields = {"slug": ("nom",)}
+    autocomplete_fields = ("articles",)
+
+    class Media:
+        css = {"all": ("core/vendor/leaflet/leaflet.css", "core/css/carte.css")}
+        js = ("core/vendor/leaflet/leaflet.js", "core/js/carte.js", "core/js/carte-admin.js")

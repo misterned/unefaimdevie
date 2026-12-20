@@ -1,0 +1,34 @@
+/* Carte des lieux (page /carte/, bas d'article, admin) */
+.lo-lieux { margin-top: 48px; }
+.lo-carte {
+  height: 340px;
+  border: 1px solid var(--lo-rule, #ccc);
+  background: var(--lo-sand, #eee);
+  isolation: isolate; /* les calques de Leaflet restent sous le menu du site */
+}
+.lo-carte--grande { height: min(70vh, 620px); }
+.lo-carte[hidden] { display: none; }
+.lo-carte__aide { margin: 8px 0 0; font-size: 13px; color: var(--lo-ink-lt, #555); }
+.lo-carte .leaflet-container, .lo-carte.leaflet-container { font-family: var(--lo-font-body, inherit); font-size: 14px; }
+.lo-carte .leaflet-popup-content { margin: 14px 18px; line-height: 1.5; }
+.lo-carte .leaflet-popup-content p { margin: 6px 0 0; }
+.lo-carte .leaflet-popup-content a { color: var(--lo-terra, #8a4b2a); }
+
+.lo-repere {
+  width: 22px !important;
+  height: 22px !important;
+  background: var(--lo-terra, #8a4b2a);
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.5);
+  box-sizing: border-box;
+}
+.lo-repere::before { content: ''; position: absolute; inset: -11px; } /* zone de toucher de 44 px */
+.lo-repere:focus-visible { outline: 3px solid var(--lo-honey, orange); outline-offset: 2px; }
+
+.lo-lieux__liste { margin: 24px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.7; }
+.lo-lieux__liste > li { padding: 12px 0; border-bottom: 1px solid var(--lo-rule, #ccc); }
+.lo-lieux__liste p { margin: 2px 0 0; }
+.lo-lieux__liste ul { margin: 4px 0 0; padding-left: 20px; }
+.lo-lieux__liste a { color: var(--lo-terra, #8a4b2a); }
+.lo-lieux__note { font-size: 13px; font-style: italic; color: var(--lo-ink-lt, #555); }

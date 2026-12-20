@@ -1,0 +1,20 @@
+{% load static %}
+{# Carte + liste des lieux (variable `lieux`). Leaflet n'est chargé que si la carte devient visible. #}
+{{ lieux|json_script:"lieux-carte" }}
+<div class="lo-carte{% if grande %} lo-carte--grande{% endif %}" data-carte="lieux-carte"
+     data-leaflet-js="{% static 'core/vendor/leaflet/leaflet.js' %}"
+     data-leaflet-css="{% static 'core/vendor/leaflet/leaflet.css' %}"
+     role="region" aria-label="Carte des lieux" hidden></div>
+<p class="lo-carte__aide" hidden>Deux doigts pour déplacer la carte.</p>
+<ul class="lo-lieux__liste">
+  {% for lieu in lieux %}
+  <li>
+    <strong>{{ lieu.nom }}</strong>{% if lieu.epoque %} <span>({{ lieu.epoque }})</span>{% endif %}
+    {% if lieu.description %}<p>{{ lieu.description }}</p>{% endif %}
+    {% if lieu.note %}<p class="lo-lieux__note">{{ lieu.note }}</p>{% endif %}
+    {% if grande and lieu.articles %}
+    <ul>{% for article in lieu.articles %}<li><a href="{{ article.url }}">{{ article.titre }}</a></li>{% endfor %}</ul>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

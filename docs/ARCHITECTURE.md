@@ -19,6 +19,7 @@ Dernière mise à jour : 01/12/2026.
 
   Navigateur ──► Azure Application Insights (temps de chargement, live metrics)
   Navigateur ──► Google Fonts, CDN Bootstrap, CDN Quill.js
+  Navigateur ──► IGN data.geopf.fr (fonds de la carte des lieux)
 ```
 
 ## 2. Les services, un par un
@@ -38,6 +39,8 @@ Dernière mise à jour : 01/12/2026.
 | Yahoo Mail (ancien) | Ancien serveur SMTP, remplacé par Brevo en mai 2026 | — | historique git uniquement |
 | Google Fonts | Polices DM Serif Display et Lora | — | `core/templates/base.html` |
 | Bootstrap 5 (CDN) | Mise en page | — | `core/templates/base.html` |
+| IGN Géoplateforme (`data.geopf.fr`) | Fonds de la carte des lieux : plan, photos aériennes actuelles et de 1950-1965. Sans clé ni compte. Le navigateur du visiteur y télécharge les images, donc l'IGN reçoit son adresse IP | geoservices.ign.fr | `core/static/core/js/carte.js` |
+| Leaflet 1.9.4 (copie dans le dépôt) | Affichage de la carte | — | `core/static/core/vendor/leaflet/` |
 | Quill.js 1.3.7 (CDN) | Éditeur de texte enrichi des articles et publicités | — | `core/forms.py`, `core/static/core/js/quill-init.js` |
 
 ### État DNS (mis à jour le 02/12/2026)
