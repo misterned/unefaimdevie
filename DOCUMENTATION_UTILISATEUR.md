@@ -12,6 +12,7 @@
 ### Explorer la carte
 - `/carte/` montre les lieux évoqués dans les articles ; un clic sur un repère donne les articles liés. Le lien « Carte » du menu apparaît dès qu'un premier lieu est visible.
 - Trois fonds au choix : plan, photo aérienne actuelle, photo aérienne des années 1950-1965.
+- Les repères proches sont regroupés sous un rond avec leur nombre : cliquer dessus zoome. La liste complète se déplie sous la carte.
 - Sur téléphone, un doigt fait défiler la page, deux doigts déplacent la carte.
 
 ### Ajouter un commentaire

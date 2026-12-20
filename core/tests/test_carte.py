@@ -109,3 +109,13 @@ def test_admin_formulaire_avec_carte(admin_client):
     reponse = admin_client.post("/admin/core/lieu/add/",
                                 {**donnees, "latitude": "47.295", "longitude": "-2.512"})
     assert reponse.status_code == 302 and Lieu.objects.get().publie
+
+
+@pytest.mark.django_db
+def test_liste_repliee_et_cadrage_commune_sur_la_grande_carte_seulement(client):
+    article = _post("Le port")
+    _lieu("Port", article)
+    grande = client.get("/carte/").content.decode()
+    assert "Voir la liste des lieux (1)" in grande and "data-commune" in grande
+    mini = client.get(article.get_absolute_url()).content.decode()
+    assert "<details" not in mini and "data-commune" not in mini
