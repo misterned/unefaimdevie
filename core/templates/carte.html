@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}La carte des lieux — Une faim de vie{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/carte.css' %}" />{% endblock %}
+{% block extra_js %}{% if lieux %}<script src="{% static 'core/js/carte.js' %}" defer></script>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="lo-section-wrap" style="padding-bottom: 64px;">
+  <div class="lo-section-header">
+    <h1 class="lo-section-header__label">La carte des lieux</h1>
+    <div class="lo-section-header__rule"></div>
+  </div>
+  {% if lieux %}
+  <p class="lo-list-intro">Les lieux dont parlent nos articles. Changez de fond, en haut à droite de la carte, pour survoler Le Croisic dans les années 1950-1965.</p>
+  {% include "_carte_lieux.html" with grande=True %}
+  {% else %}
+  <p class="lo-list-intro">Aucun lieu sur la carte pour l'instant. <a href="{% url 'post-list' %}">Lire les articles</a></p>
+  {% endif %}
+</div>
+{% endblock %}

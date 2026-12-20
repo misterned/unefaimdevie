@@ -1,7 +1,7 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from .models import Post, Rubrique
+from .models import Lieu, Post, Rubrique
 
 
 class PostSitemap(Sitemap):
@@ -20,7 +20,10 @@ class PagesSitemap(Sitemap):
     changefreq = "daily"
 
     def items(self):
-        return ["home", "post-list", "ad-list"]
+        pages = ["home", "post-list", "ad-list"]
+        if Lieu.objects.filter(publie=True).exists():
+            pages.append("carte")
+        return pages
 
     def location(self, item):
         return reverse(item)

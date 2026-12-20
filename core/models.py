@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import FileExtensionValidator
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
@@ -289,3 +289,59 @@ class LectureJour(models.Model):
 
     def __str__(self):
         return f"{self.post} — {self.jour:%d/%m/%Y} : {self.nb}"
+
+
+class Lieu(models.Model):
+    """Lieu évoqué dans un ou plusieurs articles, placé sur la carte du site."""
+
+    class Precision(models.TextChoices):
+        EXACTE = "exacte", "Emplacement exact"
+        RUE = "rue", "À la rue près"
+        QUARTIER = "quartier", "Au quartier près"
+
+    class Acces(models.TextChoices):
+        PUBLIC = "public", "Lieu public"
+        RUE = "rue", "Visible depuis la rue"
+        PRIVE = "prive", "Propriété privée"
+
+    nom = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=130, unique=True)
+    latitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+        help_text="Cliquer sur la carte ci-dessous remplit les deux champs.",
+    )
+    longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+    )
+    precision = models.CharField(
+        "Précision", max_length=10, choices=Precision.choices, default=Precision.EXACTE
+    )
+    acces = models.CharField(
+        "Accès", max_length=10, choices=Acces.choices, default=Acces.PUBLIC
+    )
+    epoque = models.CharField(
+        "Époque", max_length=60, blank=True, help_text="Facultatif : « 1790 », « vers 1900 »…"
+    )
+    description = models.TextField(max_length=500, blank=True, help_text="Une ou deux phrases.")
+    publie = models.BooleanField("Visible sur la carte", default=False)
+    articles = models.ManyToManyField(
+        Post, related_name="lieux", blank=True,
+        help_text="Un brouillon peut être relié : il n'apparaîtra qu'une fois publié.",
+    )
+
+    class Meta:
+        ordering = ["nom"]
+        verbose_name_plural = "lieux"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(publie=False)
+                | models.Q(latitude__isnull=False, longitude__isnull=False),
+                name="lieu_publie_avec_coordonnees",
+                violation_error_message="Placez le lieu sur la carte avant de le rendre visible.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.nom

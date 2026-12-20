@@ -4,6 +4,9 @@
 
 {% block title %}{{ post.title }} — Une faim de vie{% endblock %}
 
+{% block extra_css %}{% if lieux %}<link rel="stylesheet" href="{% static 'core/css/carte.css' %}" />{% endif %}{% endblock %}
+{% block extra_js %}{% if lieux %}<script src="{% static 'core/js/carte.js' %}" defer></script>{% endif %}{% endblock %}
+
 {% block content %}
 
 <article class="lo-fade-in">
@@ -77,6 +80,18 @@
       </section>
       {% endif %}
     </div>
+    {% endif %}
+
+    <!-- Lieux de l'article -->
+    {% if lieux %}
+    <section class="lo-lieux" aria-label="Sur la carte">
+      <div class="lo-section-header" style="padding-top: 0;">
+        <h2 class="lo-section-header__label">Sur la carte</h2>
+        <div class="lo-section-header__rule"></div>
+        <a href="{% url 'carte' %}" class="lo-section-header__link">Toute la carte →</a>
+      </div>
+      {% include "_carte_lieux.html" %}
+    </section>
     {% endif %}
 
     <!-- Actions -->

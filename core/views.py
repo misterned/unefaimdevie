@@ -10,13 +10,14 @@ from django.http import HttpResponsePermanentRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
 from .alertes import alerter_nouveau_commentaire
 from .discussions import fils_de_discussion
 from .forms import AdvertisementForm, CommentForm, PostForm
 from .lectures import articles_preferes, compter_lecture
-from .models import Advertisement, Categorie, Comment, Post, Rubrique
+from .lieux import lieux_de_la_carte
+from .models import Advertisement, Categorie, Comment, Lieu, Post, Rubrique
 from .search import articles_lies, rechercher
 from .seo import contexte_accueil, contexte_article, url_absolue
 from .services import (
@@ -152,9 +153,27 @@ class PostDetailView(DetailView):
             published.filter(created_at__gt=self.object.created_at).order_by("created_at").first()
         )
         context["articles_lies"] = articles_lies(self.object)
+        context["lieux"] = lieux_de_la_carte(self.object.lieux)
         context.update(contexte_article(self.object))
         if self.object.status != Post.Status.PUBLISHED:
             context["page_robots"] = "noindex,nofollow"
+        return context
+
+
+class CarteView(TemplateView):
+    """Carte de tous les lieux visibles, avec les articles publiés qui en parlent."""
+    template_name = "carte.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["lieux"] = lieux_de_la_carte(Lieu.objects)
+        context["page_title"] = "La carte des lieux — Une faim de vie au Croisic"
+        context["page_description"] = (
+            "Les lieux du Croisic et de la presqu'île racontés dans Une faim de vie, sur une "
+            "carte : aujourd'hui et vus du ciel dans les années 1950-1965."
+        )
+        if not context["lieux"]:
+            context["page_robots"] = "noindex,follow"
         return context
 
 

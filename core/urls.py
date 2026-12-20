@@ -6,6 +6,7 @@ from .views import (
     AdvertisementListView,
     AdvertisementModerationActionView,
     AdvertisementModerationListView,
+    CarteView,
     CommentCreateView,
     CommentModerationActionView,
     CommentModerationListView,
@@ -18,6 +19,7 @@ from .views_editor import EditorImageUploadView
 
 urlpatterns = [
     path("editeur/image/", EditorImageUploadView.as_view(), name="editor-image-upload"),
+    path("carte/", CarteView.as_view(), name="carte"),
     path("posts/", PostListView.as_view(), name="post-list"),
     path("post/create/", PostCreateView.as_view(), name="post-create"),
     path("post/<int:pk>/", PostDetailView.as_view(), name="post-detail-court"),
