@@ -6,6 +6,16 @@ document.addEventListener('DOMContentLoaded', function () {
   var donnees = JSON.parse(document.getElementById('jeu-donnees').textContent);
   var form = document.getElementById('jeu-essai');
   var VUE = 'jeu-vue:' + window.location.pathname;
+  var TROUVES = 'jeu-trouves:' + window.location.pathname;
+
+  /* Vrai si une étape vient de se terminer (trouvée ou donnée) depuis l'affichage précédent. */
+  function vientDeFinir() {
+    try {
+      var avant = sessionStorage.getItem(TROUVES);
+      sessionStorage.setItem(TROUVES, donnees.trouves.length);
+      return avant !== null && donnees.trouves.length > Number(avant);
+    } catch (e) { return false; }
+  }
 
   window.loCarte.charger(boite.dataset).then(function () {
     var carte = window.loCarte.creer(boite);
@@ -21,12 +31,18 @@ document.addEventListener('DOMContentLoaded', function () {
       try { sessionStorage.setItem(VUE, JSON.stringify([c.lat, c.lng, carte.getZoom()])); } catch (e) { /* idem */ }
     });
 
+    var dernier = null;
     donnees.trouves.forEach(function (lieu) {
       var nom = document.createElement('strong');
       nom.textContent = lieu.nom;
-      L.marker([lieu.lat, lieu.lon], { icon: window.loCarte.repere(), title: lieu.nom, alt: lieu.nom })
+      dernier = L.marker([lieu.lat, lieu.lon], { icon: window.loCarte.repere(), title: lieu.nom, alt: lieu.nom })
         .bindPopup(nom).addTo(carte);
     });
+    /* Le cadrage gardé peut laisser la réponse hors champ : on la montre, avec son nom. */
+    if (vientDeFinir() && dernier) {
+      carte.setView(dernier.getLatLng(), 16);
+      dernier.openPopup();
+    }
     if (!form) return;
 
     boite.classList.add('lo-jeu__jouable');
