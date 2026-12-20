@@ -4,8 +4,13 @@
 <div class="lo-carte{% if grande %} lo-carte--grande{% endif %}" data-carte="lieux-carte"
      data-leaflet-js="{% static 'core/vendor/leaflet/leaflet.js' %}"
      data-leaflet-css="{% static 'core/vendor/leaflet/leaflet.css' %}"
+     data-groupe-js="{% static 'core/vendor/markercluster/leaflet.markercluster.js' %}"
+     data-groupe-css="{% static 'core/vendor/markercluster/MarkerCluster.css' %}"
+     {% if grande %}data-commune{% endif %}
      role="region" aria-label="Carte des lieux" hidden></div>
 <p class="lo-carte__aide" hidden>Deux doigts pour déplacer la carte.</p>
+{% if grande %}<details class="lo-lieux__details">
+<summary>Voir la liste des lieux ({{ lieux|length }})</summary>{% endif %}
 <ul class="lo-lieux__liste">
   {% for lieu in lieux %}
   <li>
@@ -18,3 +23,4 @@
   </li>
   {% endfor %}
 </ul>
+{% if grande %}</details>{% endif %}
