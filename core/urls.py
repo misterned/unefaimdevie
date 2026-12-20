@@ -16,10 +16,12 @@ from .views import (
     PostUpdateView,
 )
 from .views_editor import EditorImageUploadView
+from .views_jeu import JeuView
 
 urlpatterns = [
     path("editeur/image/", EditorImageUploadView.as_view(), name="editor-image-upload"),
     path("carte/", CarteView.as_view(), name="carte"),
+    path("jeu/<slug:slug>/", JeuView.as_view(), name="jeu"),
     path("posts/", PostListView.as_view(), name="post-list"),
     path("post/create/", PostCreateView.as_view(), name="post-create"),
     path("post/<int:pk>/", PostDetailView.as_view(), name="post-detail-court"),

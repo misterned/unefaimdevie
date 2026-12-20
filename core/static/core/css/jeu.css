@@ -1,0 +1,36 @@
+/* Chasse au trésor (/jeu/…) */
+.lo-jeu { font-size: 17px; line-height: 1.7; }
+.lo-jeu h2 { margin: 0 0 16px; font-family: var(--lo-font-serif); font-weight: 400; font-size: 28px; }
+.lo-jeu a { color: var(--lo-terra); }
+.lo-jeu__intro p, .lo-jeu__texte p { margin: 0 0 14px; }
+.lo-jeu__score { margin: 24px 0; padding: 12px 0; border-block: 1px solid var(--lo-rule); font-size: 14px; color: var(--lo-ink-lt); }
+.lo-jeu__apercu { margin: 0 0 24px; padding: 12px 16px; background: var(--lo-sand); font-size: 14px; }
+.lo-jeu__etape { margin-top: 32px; scroll-margin-top: 24px; }
+.lo-jeu__finie { border-bottom: 1px solid var(--lo-rule); }
+.lo-jeu__finie summary { padding: 12px 0; cursor: pointer; font-weight: 500; }
+.lo-jeu__corsee { margin: 0 0 20px; }
+.lo-jeu__corsee summary { padding: 8px 0; cursor: pointer; font-size: 15px; color: var(--lo-terra); }
+.lo-jeu .lo-form__quote { margin-bottom: 20px; font-size: 18px; }
+.lo-jeu figure { margin: 0 0 20px; }
+.lo-jeu figure img { display: block; max-width: 100%; height: auto; }
+.lo-jeu figcaption { margin-top: 6px; font-size: 13px; font-style: italic; color: var(--lo-ink-lt); }
+.lo-jeu__points, .lo-jeu__indice { margin: 0 0 14px; font-size: 15px; }
+.lo-jeu__message { margin: 0 0 16px; padding: 12px 16px; border-left: 3px solid var(--lo-honey); background: var(--lo-sand); }
+.lo-jeu__carte { height: min(60vh, 460px); }
+#jeu-carte.lo-jeu__jouable { cursor: crosshair; }
+.lo-jeu__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.lo-jeu__actions p { flex-basis: 100%; margin: 0; font-size: 15px; }
+.lo-jeu__actions button { min-height: 44px; }
+.lo-jeu__actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+.lo-jeu__btn {
+  padding: 9px 18px;
+  font-family: var(--lo-font-body);
+  font-size: 14px;
+  color: var(--lo-terra);
+  background: none;
+  border: 1px solid var(--lo-terra);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.lo-jeu__reprise { margin-top: 48px; }
+.lo-repere--essai { background: var(--lo-ink-lt, #555); }

@@ -10,7 +10,17 @@ from django.urls import path
 from django.utils import timezone
 
 from .forms import QuillWidget
-from .models import Advertisement, Categorie, Comment, LectureJour, Lieu, Post, Rubrique
+from .models import (
+    Advertisement,
+    Categorie,
+    Comment,
+    Etape,
+    LectureJour,
+    Lieu,
+    Parcours,
+    Post,
+    Rubrique,
+)
 from .models_email import EmailSubscriber, NewsletterEnvoi
 
 
@@ -226,3 +236,35 @@ class LieuAdmin(admin.ModelAdmin):
     class Media:
         css = {"all": ("core/vendor/leaflet/leaflet.css", "core/css/carte.css")}
         js = ("core/vendor/leaflet/leaflet.js", "core/js/carte.js", "core/js/carte-admin.js")
+
+
+class EtapeInline(admin.StackedInline):
+    model = Etape
+    extra = 0
+    autocomplete_fields = ("lieu", "article")
+    fields = (
+        ("ordre", "prete", "ton_grave"), "lieu", "reponse", "enigme", "enigme_corsee",
+        "indice_1", "indice_2", "reussite", "image", ("image_credit", "image_apres"),
+        "article", ("ouverte_le", "rayon"),
+    )
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        champ = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name in ("enigme", "enigme_corsee", "reussite"):
+            champ.widget.attrs.update(rows=3)
+        return champ
+
+
+@admin.register(Parcours)
+class ParcoursAdmin(admin.ModelAdmin):
+    """Chasses au trésor, avec leurs étapes sur la même page."""
+    list_display = ("titre", "nb_etapes", "publie")
+    prepopulated_fields = {"slug": ("titre",)}
+    inlines = [EtapeInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_nb=Count("etapes"))
+
+    @admin.display(description="Étapes", ordering="_nb")
+    def nb_etapes(self, obj):
+        return obj._nb

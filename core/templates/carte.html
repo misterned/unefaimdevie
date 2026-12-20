@@ -12,6 +12,9 @@
     <h1 class="lo-section-header__label">La carte des lieux</h1>
     <div class="lo-section-header__rule"></div>
   </div>
+  {% for jeu in jeux %}
+  <p class="lo-list-intro">Gogo vous lance un défi : <a href="{{ jeu.get_absolute_url }}" style="color: var(--lo-terra);">{{ jeu.titre }}</a></p>
+  {% endfor %}
   {% if lieux %}
   <p class="lo-list-intro">Les lieux dont parlent nos articles. Changez de fond, en haut à droite de la carte, pour survoler Le Croisic dans les années 1950-1965.</p>
   {% include "_carte_lieux.html" with grande=True %}

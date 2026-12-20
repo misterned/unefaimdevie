@@ -1,7 +1,7 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from .models import Lieu, Post, Rubrique
+from .models import Lieu, Parcours, Post, Rubrique
 
 
 class PostSitemap(Sitemap):
@@ -41,3 +41,11 @@ class RubriquesSitemap(Sitemap):
 
     def location(self, item):
         return f"{reverse('post-list')}?groupe={item.slug}"
+
+
+class JeuxSitemap(Sitemap):
+    changefreq = "weekly"
+    priority = 0.6
+
+    def items(self):
+        return Parcours.objects.filter(publie=True)

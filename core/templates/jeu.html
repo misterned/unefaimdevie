@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ parcours.titre }} — Une faim de vie{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/carte.css' %}" />
+  <link rel="stylesheet" href="{% static 'core/css/jeu.css' %}" />{% endblock %}
+{% block extra_js %}<script src="{% static 'core/js/carte.js' %}" defer></script>
+  <script src="{% static 'core/js/jeu.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<div class="lo-article__content lo-jeu">
+  {% if apercu %}
+  <p class="lo-jeu__apercu">Aperçu animateur : toutes les étapes sont ouvertes{% if not parcours.publie %}, et le jeu n'est pas encore publié{% endif %}. Les joueurs attendent l'ouverture de chaque étape.</p>
+  {% endif %}
+
+  <h1 class="lo-article__title">{{ parcours.titre }}</h1>
+  <div class="lo-jeu__intro">{{ parcours.introduction|linebreaks }}</div>
+  <p class="lo-jeu__score">{{ finies|length }} étape{% if finies|length > 1 %}s{% endif %} sur {{ nb_etapes }}{% if finies %} · {{ total }} point{% if total > 1 %}s{% endif %}{% endif %}</p>
+
+  {% for fin in finies %}
+  <details class="lo-jeu__finie"{% if forloop.last %} open{% endif %}>
+    <summary>Étape {{ forloop.counter }} : {{ fin.etape.reponse }}</summary>
+    <div class="lo-jeu__texte">{{ fin.etape.reussite|linebreaks }}</div>
+    {% if fin.etape.image %}
+    <figure><img src="{{ fin.etape.image.url }}" alt="{{ fin.etape.reponse }}" loading="lazy" /><figcaption>{{ fin.etape.image_credit }}</figcaption></figure>
+    {% endif %}
+    {% if not fin.etape.ton_grave %}
+    <p class="lo-jeu__points">{% if fin.trouve %}+ {{ fin.points }} points{% else %}Réponse donnée par Gogo : 0 point{% endif %}</p>
+    {% endif %}
+    {% if fin.article %}<p><a href="{{ fin.article.get_absolute_url }}">Lire « {{ fin.article.title }} »</a></p>{% endif %}
+  </details>
+  {% endfor %}
+
+  <section id="jeu" class="lo-jeu__etape">
+  {% if termine %}
+    <div class="lo-jeu__texte">{{ parcours.conclusion|linebreaks }}</div>
+  {% elif attente %}
+    <h2>Étape {{ numero }}</h2>
+    <p>Cette étape n'est pas encore ouverte. Elle arrive avec un prochain épisode : revenez avec ce même appareil, votre partie vous attend.</p>
+  {% elif enigme %}
+    <h2>Étape {{ numero }}</h2>
+    <blockquote class="lo-form__quote">{{ enigme.texte|linebreaks }}</blockquote>
+    {% if enigme.corsee %}
+    <details class="lo-jeu__corsee"><summary>Version corsée</summary><blockquote class="lo-form__quote">{{ enigme.corsee|linebreaks }}</blockquote></details>
+    {% endif %}
+    {% if enigme.image %}
+    <figure><img src="{{ enigme.image.url }}" alt="Document de l'énigme" /><figcaption>{{ enigme.credit }}</figcaption></figure>
+    {% endif %}
+    {% for indice in enigme.indices %}<p class="lo-jeu__indice"><strong>Indice {{ forloop.counter }} :</strong> {{ indice }}</p>{% endfor %}
+    {% if enigme.message %}<p class="lo-jeu__message" role="status">{{ enigme.message }}</p>{% endif %}
+  {% else %}
+    <p>Gogo prépare ses énigmes. Revenez bientôt.</p>
+  {% endif %}
+
+  {% if enigme or finies %}
+    {{ carte|json_script:"jeu-donnees" }}
+    <div class="lo-carte lo-jeu__carte" id="jeu-carte" {% include "_leaflet.html" %} role="region" aria-label="Carte du jeu"></div>
+    <p class="lo-carte__aide" id="jeu-aide" hidden>Deux doigts pour déplacer la carte.</p>
+  {% endif %}
+
+  {% if enigme %}
+    <noscript><p>Le jeu a besoin de JavaScript pour afficher la carte.</p></noscript>
+    <form method="post" id="jeu-essai" class="lo-jeu__actions">
+      {% csrf_token %}
+      <input type="hidden" name="etape" value="{{ enigme.pk }}" />
+      <input type="hidden" name="lat" /><input type="hidden" name="lon" />
+      <p id="jeu-consigne" aria-live="polite">Cliquez sur la carte à l'endroit que vous croyez être le bon.</p>
+      <button type="submit" name="action" value="essai" class="lo-search__btn" id="jeu-valider" disabled>C'est ici</button>
+      <button type="button" class="lo-jeu__btn" id="jeu-centre">Viser le centre de la carte</button>
+    </form>
+    {% if enigme.reste_indice or enigme.solution %}
+    <form method="post" class="lo-jeu__actions">
+      {% csrf_token %}
+      <input type="hidden" name="etape" value="{{ enigme.pk }}" />
+      {% if enigme.reste_indice %}<button type="submit" name="action" value="indice" class="lo-jeu__btn">Demander un indice{% if not enigme.grave %} (− 15 points){% endif %}</button>{% endif %}
+      {% if enigme.solution %}<button type="submit" name="action" value="solution" class="lo-jeu__btn">{% if enigme.grave %}Voir la réponse{% else %}Donner sa langue au goéland{% endif %}</button>{% endif %}
+    </form>
+    {% endif %}
+  {% endif %}
+
+  {% if finies %}
+    <form method="post" class="lo-jeu__actions lo-jeu__reprise">
+      {% csrf_token %}
+      <button type="submit" name="action" value="recommencer" class="lo-jeu__btn">Recommencer depuis le début</button>
+    </form>
+  {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -14,13 +14,14 @@ Point d'entrée WSGI pour le déploiement du projet Django.
 """
 
 from core.feeds import DerniersArticles
-from core.sitemaps import PagesSitemap, PostSitemap, RubriquesSitemap
+from core.sitemaps import JeuxSitemap, PagesSitemap, PostSitemap, RubriquesSitemap
 from core.views import HomeView
 
 sitemaps = {
     "pages": PagesSitemap,
     "rubriques": RubriquesSitemap,
     "posts": PostSitemap,
+    "jeux": JeuxSitemap,
 }
 
 uses_filesystem_media = (

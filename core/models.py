@@ -345,3 +345,94 @@ class Lieu(models.Model):
 
     def __str__(self):
         return self.nom
+
+
+class Parcours(models.Model):
+    """Chasse au trésor : des énigmes à résoudre dans l'ordre en cliquant sur la carte."""
+
+    titre = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=130, unique=True)
+    introduction = models.TextField(blank=True)
+    conclusion = models.TextField(blank=True, help_text="Affichée quand tout est trouvé.")
+    publie = models.BooleanField(
+        "Publié", default=False,
+        help_text="Décoché : seuls les animateurs et admins voient le jeu, pour l'essayer.",
+    )
+
+    class Meta:
+        ordering = ["titre"]
+        verbose_name_plural = "parcours"
+
+    def __str__(self):
+        return self.titre
+
+    def get_absolute_url(self):
+        return reverse("jeu", kwargs={"slug": self.slug})
+
+
+class Etape(models.Model):
+    """Une énigme d'un parcours. Rien de la réponse ne part au navigateur avant la réussite."""
+
+    parcours = models.ForeignKey(Parcours, on_delete=models.CASCADE, related_name="etapes")
+    ordre = models.PositiveSmallIntegerField()
+    lieu = models.ForeignKey(
+        Lieu, on_delete=models.PROTECT, related_name="etapes",
+        help_text="Lieu à trouver. Le laisser masqué sur la carte tant que le jeu dure.",
+    )
+    reponse = models.CharField(
+        "Réponse", max_length=120, help_text="Nom affiché une fois l'étape terminée."
+    )
+    enigme = models.TextField("Énigme")
+    enigme_corsee = models.TextField("Version corsée", blank=True)
+    indice_1 = models.CharField(max_length=300, blank=True)
+    indice_2 = models.CharField(max_length=300, blank=True)
+    reussite = models.TextField("Texte de réussite")
+    image = models.ImageField(
+        upload_to="jeu/", blank=True, null=True,
+        help_text="Éviter un nom de fichier qui donne la réponse : il est visible des joueurs.",
+    )
+    image_credit = models.CharField("Crédit de l'image", max_length=300, blank=True)
+    image_apres = models.BooleanField("Image après la réussite seulement", default=True)
+    # PROTECT : supprimer l'article ouvrirait l'étape avant l'heure.
+    article = models.ForeignKey(
+        Post, on_delete=models.PROTECT, related_name="etapes", null=True, blank=True,
+        help_text="L'étape reste fermée tant que cet article n'est pas publié.",
+    )
+    ouverte_le = models.DateTimeField("Ouverte le", null=True, blank=True)
+    rayon = models.PositiveSmallIntegerField(
+        "Rayon (m)", default=60, validators=[MinValueValidator(10), MaxValueValidator(1000)],
+        help_text="Distance à laquelle un clic est accepté.",
+    )
+    ton_grave = models.BooleanField(
+        default=False, help_text="Sans plaisanterie ni points affichés."
+    )
+    prete = models.BooleanField(
+        "Prête", default=False, help_text="Décochée : l'étape reste fermée aux joueurs."
+    )
+
+    class Meta:
+        ordering = ["ordre"]
+        verbose_name = "étape"
+        constraints = [
+            models.UniqueConstraint(fields=["parcours", "ordre"], name="etape_ordre_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.parcours} — étape {self.ordre}"
+
+    def clean(self):
+        super().clean()
+        erreurs = {}
+        if self.prete and self.lieu_id and None in (self.lieu.latitude, self.lieu.longitude):
+            erreurs["lieu"] = "Ce lieu n'a pas de coordonnées : placez-le d'abord sur la carte."
+        if self.image and not self.image_credit:
+            erreurs["image_credit"] = "Indiquez l'auteur ou la source de l'image."
+        if erreurs:
+            raise ValidationError(erreurs)
+
+    def save(self, *args, **kwargs):
+        nouvelle_image = bool(self.image) and not getattr(self.image, "_committed", True)
+        super().save(*args, **kwargs)
+        if nouvelle_image:
+            from .images import optimiser_champ
+            optimiser_champ(self)
