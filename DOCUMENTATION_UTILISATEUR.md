@@ -107,6 +107,7 @@
 5. Cocher **Publié** : le jeu est annoncé sur la page Carte.
 - Points : 100 par étape, − 10 par essai raté, − 15 par indice, 20 au minimum ; 0 si la réponse est demandée (possible après 5 essais ratés). **Ton grave** : ni plaisanterie ni points.
 - La partie est gardée sur l'appareil du joueur pendant 6 mois, sans compte.
+- **Fausses pistes** : `/admin/` → **Fausses pistes** associe à une étape un mauvais lieu prévisible et la réponse de Gogo. Un clic à cet endroit compte comme un essai raté.
 - **Le dépôt GitHub est public** : ne jamais y écrire les vraies énigmes ni leurs réponses.
 
 ### Newsletter hebdomadaire
