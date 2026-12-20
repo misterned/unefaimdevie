@@ -99,6 +99,16 @@
 3. Indiquer l'**accès** : pour une propriété privée, la carte rappelle de regarder depuis la voie publique. Placer alors le repère sur la rue.
 4. Cocher **Visible sur la carte**. Sans coordonnées, l'enregistrement est refusé.
 
+### Créer une chasse au trésor
+1. `/admin/` → **Parcours** → **Ajouter** : titre, introduction, conclusion, puis une étape par énigme.
+2. Chaque étape vise un **lieu** (rubrique Lieux). Le laisser masqué sur la carte pendant le jeu, sinon les joueurs y lisent la réponse.
+3. Une étape s'ouvre si elle est **prête**, si son **article** est publié et si sa **date** est passée. Article et date sont facultatifs.
+4. **Essayer avant de publier** : ouvrir `/jeu/<slug>/` en étant connecté. Toutes les étapes sont ouvertes aux animateurs, même si le jeu n'est pas publié.
+5. Cocher **Publié** : le jeu est annoncé sur la page Carte.
+- Points : 100 par étape, − 10 par essai raté, − 15 par indice, 20 au minimum ; 0 si la réponse est demandée (possible après 5 essais ratés). **Ton grave** : ni plaisanterie ni points.
+- La partie est gardée sur l'appareil du joueur pendant 6 mois, sans compte.
+- **Le dépôt GitHub est public** : ne jamais y écrire les vraies énigmes ni leurs réponses.
+
 ### Newsletter hebdomadaire
 - Chaque **vendredi à 18 h**, les abonnés reçoivent une lettre avec tous les articles publiés depuis la précédente (photo, résumé, lien). Publier un article n'envoie plus d'email immédiat.
 - **Résumé** : champ « Résumé (newsletter) » de l'article. S'il est vide, l'IA (Claude) le rédige au moment de l'envoi ; pour le relire avant, utiliser l'action admin **« Rédiger le résumé IA »** sur les articles cochés, puis corriger le texte dans l'article. Un résumé écrit à la main n'est jamais remplacé.

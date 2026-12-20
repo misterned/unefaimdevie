@@ -17,7 +17,7 @@ from .discussions import fils_de_discussion
 from .forms import AdvertisementForm, CommentForm, PostForm
 from .lectures import articles_preferes, compter_lecture
 from .lieux import lieux_de_la_carte
-from .models import Advertisement, Categorie, Comment, Lieu, Post, Rubrique
+from .models import Advertisement, Categorie, Comment, Lieu, Parcours, Post, Rubrique
 from .search import articles_lies, rechercher
 from .seo import contexte_accueil, contexte_article, url_absolue
 from .services import (
@@ -167,6 +167,7 @@ class CarteView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["lieux"] = lieux_de_la_carte(Lieu.objects)
+        context["jeux"] = Parcours.objects.filter(publie=True)
         context["page_title"] = "La carte des lieux — Une faim de vie au Croisic"
         context["page_description"] = (
             "Les lieux du Croisic et de la presqu'île racontés dans Une faim de vie, sur une "

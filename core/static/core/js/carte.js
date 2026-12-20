@@ -115,7 +115,7 @@
       .then(function () { return script(d.groupeJs); }); // greffon : après Leaflet
   }
 
-  window.loCarte = { creer: creerCarte, repere: repere };
+  window.loCarte = { creer: creerCarte, repere: repere, charger: chargerLeaflet };
 
   document.querySelectorAll('[data-carte]').forEach(function (element) {
     element.hidden = false;
