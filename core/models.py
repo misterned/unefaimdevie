@@ -436,3 +436,36 @@ class Etape(models.Model):
         if nouvelle_image:
             from .images import optimiser_champ
             optimiser_champ(self)
+
+
+class FaussePiste(models.Model):
+    """Erreur attendue dans une énigme : cliquer près de ce lieu donne une réponse sur mesure."""
+
+    etape = models.ForeignKey(
+        Etape, on_delete=models.CASCADE, related_name="fausses_pistes", verbose_name="Étape"
+    )
+    lieu = models.ForeignKey(
+        Lieu, on_delete=models.PROTECT, related_name="fausses_pistes",
+        help_text="Mauvaise réponse prévue. Le lieu peut rester masqué sur la carte.",
+    )
+    rayon = models.PositiveSmallIntegerField(
+        "Rayon (m)", default=60, validators=[MinValueValidator(10), MaxValueValidator(1000)]
+    )
+    message = models.CharField(
+        max_length=300, help_text="Affiché au joueur. Ne pas donner la réponse."
+    )
+
+    class Meta:
+        ordering = ["etape", "pk"]
+        verbose_name = "fausse piste"
+        verbose_name_plural = "fausses pistes"
+
+    def __str__(self):
+        return f"{self.etape} : {self.lieu}"
+
+    def clean(self):
+        super().clean()
+        if self.lieu_id and None in (self.lieu.latitude, self.lieu.longitude):
+            raise ValidationError(
+                {"lieu": "Ce lieu n'a pas de coordonnées : placez-le d'abord sur la carte."}
+            )

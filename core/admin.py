@@ -15,6 +15,7 @@ from .models import (
     Categorie,
     Comment,
     Etape,
+    FaussePiste,
     LectureJour,
     Lieu,
     Parcours,
@@ -268,3 +269,12 @@ class ParcoursAdmin(admin.ModelAdmin):
     @admin.display(description="Étapes", ordering="_nb")
     def nb_etapes(self, obj):
         return obj._nb
+
+
+@admin.register(FaussePiste)
+class FaussePisteAdmin(admin.ModelAdmin):
+    """Erreurs attendues, avec la réponse de Gogo."""
+    list_display = ("etape", "lieu", "rayon", "message")
+    list_filter = ("etape__parcours",)
+    list_select_related = ("etape__parcours", "lieu")
+    autocomplete_fields = ("lieu",)

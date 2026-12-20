@@ -55,6 +55,18 @@ def commentaire(metres, grave):
     return "Ce n'est pas ici." if grave else "Tu es à Piriac. Enfin, presque. Cherche encore."
 
 
+def fausse_piste(etape, point):
+    """Message de la fausse piste la plus proche du clic, ou None s'il n'y en a pas."""
+    trouvees = []
+    for piste in etape.fausses_pistes.select_related("lieu"):
+        if None in (piste.lieu.latitude, piste.lieu.longitude):
+            continue
+        metres = distance(*point, float(piste.lieu.latitude), float(piste.lieu.longitude))
+        if metres <= piste.rayon:
+            trouvees.append((metres, piste.message))
+    return min(trouvees)[1] if trouvees else None
+
+
 class Partie:
     """La partie d'un visiteur sur un parcours."""
 
@@ -104,7 +116,8 @@ class Partie:
             suivi.update(fin="trouve", message="", point=None)
         else:
             suivi.update(rates=suivi["rates"] + 1, point=list(point),
-                         message=commentaire(metres, etape.ton_grave))
+                         message=fausse_piste(etape, point)
+                         or commentaire(metres, etape.ton_grave))
         self._noter(etape, suivi)
 
     def demander_indice(self, etape):

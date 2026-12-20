@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from core.jeu import distance, lire_point
-from core.models import Etape, Lieu, Parcours, Post
+from core.models import Etape, FaussePiste, Lieu, Parcours, Post
 from core.tests.helpers import cat
 
 LAT, LON = 47.2950, -2.5120
@@ -129,6 +129,34 @@ def test_fin_et_recommencer(client, jeu):
     assert "Tout est trouvé." in page and "200 points" in page
     page = _jouer(client, premiere, "recommencer")
     assert "Énigme 1" in page and "secrète" not in page
+
+
+def _piste(etape, slug, metres, message, rayon=60):
+    lieu = Lieu.objects.create(nom=f"JEU piège {slug}", slug=slug,
+                               latitude=round(LAT + metres * UN_METRE, 6), longitude=LON)
+    return FaussePiste.objects.create(etape=etape, lieu=lieu, rayon=rayon, message=message)
+
+
+def test_fausse_piste(client, jeu):
+    _, premiere, seconde = jeu
+    _piste(premiere, "a", 300, "Raté, mais de peu.")
+    _piste(seconde, "b", 600, "Piège d'une autre étape.")
+    page = _page(client)
+    assert "Raté, mais" not in page
+    page = _jouer(client, premiere, lat=LAT + 330 * UN_METRE)
+    assert "Raté, mais de peu." in page and "Tu tiédis" not in page
+    assert "JEU piège" not in page and "secrète" not in page
+    assert "Piriac" in _jouer(client, premiere, lat=LAT + 600 * UN_METRE)
+    assert "+ 80 points" in _jouer(client, premiere)  # deux essais ratés
+
+
+def test_fausse_piste_la_plus_proche_et_bonne_reponse_prioritaire(client, jeu):
+    _, premiere, _ = jeu
+    _piste(premiere, "large", 300, "Piège large.", rayon=1000)
+    _piste(premiere, "precis", 400, "Piège précis.")
+    assert "Piège précis." in _jouer(client, premiere, lat=LAT + 390 * UN_METRE)
+    assert "Piège large." in _jouer(client, premiere, lat=LAT + 200 * UN_METRE)
+    assert "Réponse secrète 1" in _jouer(client, premiere)
 
 
 # ------------------------------------------------------------------ ouverture
