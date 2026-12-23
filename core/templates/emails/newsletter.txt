@@ -10,6 +10,15 @@
 Lire l'article : {{ article.url }}
 {% endfor %}
 ------------------------------------------------------------
+LA CARTE DU CROISIC
+
+Chaque lieu dont parle Une faim de vie a son repère sur la carte. Cliquez sur un repère : les articles qui en parlent s'ouvrent. Changez de fond pour survoler Le Croisic vu du ciel, aujourd'hui ou dans les années 1950-1965.
+{% for jeu in jeux %}
+Gogo y a aussi caché un jeu : « {{ jeu.titre }} ». Une énigme, un clic sur la carte, et ses commentaires en prime : {{ jeu.url }}
+{% endfor %}
+Ouvrir la carte : {{ carte_url }}
+
+------------------------------------------------------------
 Vous recevez cette lettre car vous êtes abonné(e) aux nouveaux articles de unefaimdevie.fr.
 Se désinscrire : {{ lien_desinscription }}
 {% endautoescape %}

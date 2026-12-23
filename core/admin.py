@@ -1,26 +1,34 @@
 """
 Configuration de l'interface d'administration Django pour les modèles principaux.
 """
+from datetime import timedelta
+
 from django import forms
 from django.contrib import admin, messages
-from django.db.models import Count
+from django.db.models import Avg, Count, Max, Sum
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
-from django.urls import path
+from django.urls import Resolver404, path, resolve
 from django.utils import timezone
+from django.utils.html import format_html, format_html_join
 
 from .forms import QuillWidget
 from .models import (
     Advertisement,
     Categorie,
+    ClicCarteJour,
     Comment,
     Etape,
     FaussePiste,
     LectureJour,
     Lieu,
     Parcours,
+    PartieFinie,
     Post,
+    RefusAvis,
     Rubrique,
+    StatEtape,
+    VisiteCarteJour,
 )
 from .models_email import EmailSubscriber, NewsletterEnvoi
 
@@ -128,7 +136,7 @@ class CommentAdmin(admin.ModelAdmin):
     list_display = ("post", "display_author", "status", "created_at")
     list_filter = ("status", "created_at")
     search_fields = ("post__title", "author__username", "author_name", "author_email", "content")
-    readonly_fields = ("parent",)
+    readonly_fields = ("parent", "reponse_avisee_le")
 
     @admin.display(description="Auteur")
     def display_author(self, obj):
@@ -262,9 +270,34 @@ class ParcoursAdmin(admin.ModelAdmin):
     list_display = ("titre", "nb_etapes", "publie")
     prepopulated_fields = {"slug": ("titre",)}
     inlines = [EtapeInline]
+    readonly_fields = ("statistiques",)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(_nb=Count("etapes"))
+
+    @admin.display(description="Statistiques des joueurs")
+    def statistiques(self, obj):
+        """Tableau des compteurs anonymes (ni animateurs, ni admins, ni robots)."""
+        if not obj.pk:
+            return "—"
+        stats = {s.etape_id: s for s in StatEtape.objects.filter(etape__parcours=obj)}
+        lignes = []
+        for etape in obj.etapes.all():
+            s = stats.get(etape.pk) or StatEtape(etape=etape)
+            moyenne = f"{s.essais / s.joueurs:.1f}".replace(".", ",") if s.joueurs else "—"
+            lignes.append((etape.ordre, s.joueurs, s.trouvees, s.solutions, moyenne, s.indices,
+                           s.fausses_pistes))
+        parties = obj.parties.aggregate(n=Count("pk"), moy=Avg("score"), max=Max("score"))
+        resume = (f"{parties['n']} partie(s) finie(s), score moyen "
+                  f"{round(parties['moy'])}, meilleur score {parties['max']}."
+                  if parties["n"] else "Aucune partie finie pour l'instant.")
+        return format_html(
+            '<table><thead><tr><th>Étape</th><th>Joueurs</th><th>Trouvée</th>'
+            "<th>Solution demandée</th><th>Clics par joueur</th><th>Indices</th>"
+            "<th>Pièges</th></tr></thead><tbody>{}</tbody></table><p>{}</p>"
+            "<p>Joueurs : visiteurs qui ont joué au moins un coup sur l'étape. Les animateurs "
+            "et les admins ne comptent pas. Un joueur qui recommence compte deux fois.</p>",
+            format_html_join("", "<tr>" + "<td>{}</td>" * 7 + "</tr>", lignes), resume)
 
     @admin.display(description="Étapes", ordering="_nb")
     def nb_etapes(self, obj):
@@ -278,3 +311,96 @@ class FaussePisteAdmin(admin.ModelAdmin):
     list_filter = ("etape__parcours",)
     list_select_related = ("etape__parcours", "lieu")
     autocomplete_fields = ("lieu",)
+
+
+@admin.register(PartieFinie)
+class PartieFinieAdmin(admin.ModelAdmin):
+    """Parties menées jusqu'au bout (lecture seule)."""
+    list_display = ("finie_le", "parcours", "score")
+    list_filter = ("parcours",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+def _nom_de_la_cible(chemin):
+    """Titre de l'article ou du jeu visé par un lien de la carte."""
+    try:
+        trouve = resolve(chemin)
+    except Resolver404:
+        return chemin
+    if "pk" in trouve.kwargs:
+        post = Post.objects.filter(pk=trouve.kwargs["pk"]).only("title").first()
+        return post.title if post else chemin
+    if "slug" in trouve.kwargs and trouve.url_name == "jeu":
+        jeu = Parcours.objects.filter(slug=trouve.kwargs["slug"]).first()
+        return f"Jeu : {jeu.titre}" if jeu else chemin
+    return chemin
+
+
+@admin.register(VisiteCarteJour)
+class VisiteCarteJourAdmin(admin.ModelAdmin):
+    """Visiteurs de la page Carte par jour, avec les liens les plus cliqués."""
+    list_display = ("jour", "visites")
+    date_hierarchy = "jour"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        aujourdhui = timezone.localdate()
+
+        def visites(jours):
+            debut = aujourdhui - timedelta(days=jours - 1)
+            return (VisiteCarteJour.objects.filter(jour__gte=debut)
+                    .aggregate(n=Sum("visites"))["n"] or 0)
+
+        debut = aujourdhui - timedelta(days=29)
+        clics = (ClicCarteJour.objects.filter(jour__gte=debut).values("cible")
+                 .annotate(n=Sum("nb")).order_by("-n")[:20])
+        endroits = dict(ClicCarteJour.Origine.choices)
+        par_endroit = (ClicCarteJour.objects.filter(jour__gte=debut).values("origine")
+                       .annotate(n=Sum("nb")).order_by("-n"))
+        extra_context = {
+            **(extra_context or {}),
+            "resume_carte": {
+                "sept": visites(7), "trente": visites(30),
+                "total": VisiteCarteJour.objects.aggregate(n=Sum("visites"))["n"] or 0,
+                "clics": [{"nom": _nom_de_la_cible(c["cible"]), "cible": c["cible"],
+                           "n": c["n"]} for c in clics],
+                "endroits": [{"nom": endroits.get(e["origine"], e["origine"]), "n": e["n"]}
+                             for e in par_endroit],
+            },
+        }
+        return super().changelist_view(request, extra_context)
+
+
+@admin.register(ClicCarteJour)
+class ClicCarteJourAdmin(admin.ModelAdmin):
+    """Détail des clics sur les liens de la page Carte."""
+    list_display = ("jour", "nom_de_la_cible", "origine", "nb")
+    list_filter = ("origine",)
+    date_hierarchy = "jour"
+
+    @admin.display(description="Lien")
+    def nom_de_la_cible(self, obj):
+        return _nom_de_la_cible(obj.cible)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(RefusAvis)
+class RefusAvisAdmin(admin.ModelAdmin):
+    """Adresses qui ne veulent plus être prévenues des réponses à leurs commentaires."""
+    list_display = ("email", "cree_le")
+    search_fields = ("email",)

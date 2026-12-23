@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils.text import slugify
 
@@ -223,12 +223,28 @@ class Comment(models.Model):
     content = models.TextField(max_length=1000)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Date de l'email qui a prévenu les auteurs du fil de cette réponse (une seule fois).
+    reponse_avisee_le = models.DateTimeField("Auteurs prévenus le", null=True, blank=True,
+                                             editable=False)
 
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self):
         return f"Commentaire de {self.display_author} sur {self.post}"
+
+    def save(self, *args, **kwargs):
+        if self.pk and self.reponse_avisee_le is None:
+            # Un objet chargé avant l'avis ne doit pas l'effacer en s'enregistrant.
+            self.reponse_avisee_le = (Comment.objects.filter(pk=self.pk)
+                                      .values_list("reponse_avisee_le", flat=True).first())
+        super().save(*args, **kwargs)
+        # Une réponse validée prévient les auteurs du fil, une fois la base enregistrée.
+        if (self.parent_id and self.status == self.Status.APPROVED
+                and self.reponse_avisee_le is None):
+            from .avis import aviser_reponse
+            pk = self.pk
+            transaction.on_commit(lambda: aviser_reponse(pk))
 
     @property
     def display_author(self):
@@ -469,3 +485,90 @@ class FaussePiste(models.Model):
             raise ValidationError(
                 {"lieu": "Ce lieu n'a pas de coordonnées : placez-le d'abord sur la carte."}
             )
+
+
+# ---------------------------------------------------------------- statistiques et avis
+
+
+class StatEtape(models.Model):
+    """Compteurs anonymes d'une étape du jeu (les animateurs et admins ne comptent pas)."""
+
+    etape = models.OneToOneField(Etape, on_delete=models.CASCADE, primary_key=True,
+                                 related_name="stat")
+    joueurs = models.PositiveIntegerField("Joueurs", default=0)
+    essais = models.PositiveIntegerField("Clics sur la carte", default=0)
+    fausses_pistes = models.PositiveIntegerField("Tombés dans un piège", default=0)
+    trouvees = models.PositiveIntegerField("Trouvée", default=0)
+    solutions = models.PositiveIntegerField("Solution demandée", default=0)
+    indices = models.PositiveIntegerField("Indices demandés", default=0)
+
+    class Meta:
+        verbose_name = "statistique d'étape"
+        verbose_name_plural = "statistiques des étapes"
+
+    def __str__(self):
+        return f"Statistiques de {self.etape}"
+
+
+class PartieFinie(models.Model):
+    """Une partie menée jusqu'au bout, sans rien sur le joueur."""
+
+    parcours = models.ForeignKey(Parcours, on_delete=models.CASCADE, related_name="parties")
+    finie_le = models.DateTimeField("Finie le", auto_now_add=True)
+    score = models.PositiveIntegerField("Score")
+
+    class Meta:
+        ordering = ["-finie_le"]
+        verbose_name = "partie finie"
+        verbose_name_plural = "parties finies"
+
+
+class VisiteCarteJour(models.Model):
+    """Visiteurs de la page Carte sur une journée (un par navigateur et par jour)."""
+
+    jour = models.DateField("Jour", unique=True)
+    visites = models.PositiveIntegerField("Visiteurs", default=0)
+
+    class Meta:
+        ordering = ["-jour"]
+        verbose_name = "visite de la page Carte"
+        verbose_name_plural = "statistiques de la page Carte"
+
+    def __str__(self):
+        return f"Carte — {self.jour:%d/%m/%Y} : {self.visites}"
+
+
+class ClicCarteJour(models.Model):
+    """Clics sur un lien de la page Carte, par jour, cible et endroit de la page."""
+
+    class Origine(models.TextChoices):
+        CARTE = "carte", "Bulle d'un repère"
+        LISTE = "liste", "Liste des lieux"
+        ANNONCE = "annonce", "Annonce du jeu"
+        AUTRE = "autre", "Autre lien de la page"
+
+    jour = models.DateField("Jour", db_index=True)
+    cible = models.CharField("Lien", max_length=200)
+    origine = models.CharField("Endroit", max_length=10, choices=Origine.choices)
+    nb = models.PositiveIntegerField("Clics", default=0)
+
+    class Meta:
+        ordering = ["-jour", "-nb"]
+        constraints = [models.UniqueConstraint(fields=["jour", "cible", "origine"],
+                                               name="clic_carte_unique_par_jour")]
+        verbose_name = "clic sur la page Carte"
+        verbose_name_plural = "clics sur la page Carte"
+
+
+class RefusAvis(models.Model):
+    """Adresse qui ne veut plus être prévenue des réponses à ses commentaires."""
+
+    email = models.EmailField("Email", unique=True)
+    cree_le = models.DateTimeField("Depuis le", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "refus des avis de réponse"
+        verbose_name_plural = "refus des avis de réponse"
+
+    def __str__(self):
+        return self.email

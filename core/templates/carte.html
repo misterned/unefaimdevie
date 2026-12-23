@@ -4,7 +4,8 @@
 {% block title %}La carte des lieux — Une faim de vie{% endblock %}
 
 {% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/carte.css' %}" />{% endblock %}
-{% block extra_js %}{% if lieux %}<script src="{% static 'core/js/carte.js' %}" defer></script>{% endif %}{% endblock %}
+{% block extra_js %}{% if lieux %}<script src="{% static 'core/js/carte.js' %}" defer></script>{% endif %}
+<script src="{% static 'core/js/carte-stats.js' %}" data-adresse="{% url 'carte-clic' %}" defer></script>{% endblock %}
 
 {% block content %}
 <div class="lo-section-wrap" style="padding-bottom: 64px;">
@@ -13,7 +14,7 @@
     <div class="lo-section-header__rule"></div>
   </div>
   {% for jeu in jeux %}
-  <p class="lo-list-intro">Gogo vous lance un défi : <a href="{{ jeu.get_absolute_url }}" style="color: var(--lo-terra);">{{ jeu.titre }}</a></p>
+  <p class="lo-list-intro" data-annonce-jeu>Gogo vous lance un défi : <a href="{{ jeu.get_absolute_url }}" style="color: var(--lo-terra);">{{ jeu.titre }}</a></p>
   {% endfor %}
   {% if lieux %}
   <p class="lo-list-intro">Les lieux dont parlent nos articles. Changez de fond, en haut à droite de la carte, pour survoler Le Croisic dans les années 1950-1965.</p>

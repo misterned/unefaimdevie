@@ -110,12 +110,23 @@
 - **Fausses pistes** : `/admin/` → **Fausses pistes** associe à une étape un mauvais lieu prévisible et la réponse de Gogo. Un clic à cet endroit compte comme un essai raté.
 - **Le dépôt GitHub est public** : ne jamais y écrire les vraies énigmes ni leurs réponses.
 
+### Statistiques du jeu et de la page Carte
+
+- **Jeu** : dans **Parcours**, ouvrir le jeu. Le tableau « Statistiques des joueurs » donne, pour chaque étape, les joueurs, les étapes trouvées, les solutions demandées, les clics par joueur, les indices et les pièges. En dessous : parties finies, score moyen et meilleur score. Rien n'identifie les joueurs.
+- **Page Carte** : **Statistiques de la page Carte** donne les visiteurs sur 7 et 30 jours et les liens les plus cliqués (bulle d'un repère, liste des lieux ou annonce du jeu). Le détail jour par jour est dans **Clics sur la page Carte**.
+- Ne comptent pas : les animateurs, les admins et les robots.
+
+### Avis de réponse aux commentaires
+
+Quand une réponse est validée, l'auteur du commentaire visé et celui du commentaire de départ reçoivent un email, s'ils ont laissé leur adresse. Personne n'est prévenu de sa propre réponse, et chaque réponse ne prévient qu'une fois. Un lien dans l'email arrête ces avis ; les adresses concernées sont dans **Refus des avis de réponse**.
+
 ### Newsletter hebdomadaire
 - Chaque **vendredi à 18 h**, les abonnés reçoivent une lettre avec tous les articles publiés depuis la précédente (photo, résumé, lien). Publier un article n'envoie plus d'email immédiat.
 - **Résumé** : champ « Résumé (newsletter) » de l'article. S'il est vide, l'IA (Claude) le rédige au moment de l'envoi ; pour le relire avant, utiliser l'action admin **« Rédiger le résumé IA »** sur les articles cochés, puis corriger le texte dans l'article. Un résumé écrit à la main n'est jamais remplacé.
 - La colonne **Newsletter** de la liste des articles indique « prochaine lettre » ou la date d'envoi. Actions admin : **« Ne pas mettre dans la prochaine newsletter »** / **« Remettre dans la prochaine newsletter »**.
 - Historique : `/admin/` → **Envois de newsletter** (date, nombre d'articles et de destinataires). Une semaine sans nouvel article, rien n'est envoyé.
 - Désinscription : lien en bas de chaque lettre (un clic), ou `/email/unsubscribe/`.
+- Chaque lettre se termine par un encadré « La carte du Croisic » qui rappelle à quoi sert la carte, avec le lien vers le jeu de Gogo quand un jeu est publié.
 - Avant de modifier la mise en forme : `python manage.py essai_newsletter --derniers 5` crée un aperçu sans rien envoyer (`--envoyer-a adresse` pour recevoir un essai).
 
 ### Référencement (Google) et partage sur les réseaux

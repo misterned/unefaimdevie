@@ -59,6 +59,7 @@ def _post(titre, status=Post.Status.PUBLISHED, **kwargs):
 
 # ------------------------------------------------------------------ gabarit
 
+@pytest.mark.django_db
 def test_gabarit_echappe_le_html_et_contient_les_liens():
     sujet, texte, html = construire_newsletter([ARTICLE], "https://x/desinscription/abc/")
 
@@ -71,6 +72,7 @@ def test_gabarit_echappe_le_html_et_contient_les_liens():
     assert "Lire l'article : https://unefaimdevie.fr/post/84/" in texte
 
 
+@pytest.mark.django_db
 def test_gabarit_plusieurs_articles_et_extrait_si_pas_de_resume():
     autre = {**ARTICLE, "titre": "Le marché", "resume": "", "image_url": ""}
     sujet, _, html = construire_newsletter([ARTICLE, autre, {**autre, "titre": "La plage"}])

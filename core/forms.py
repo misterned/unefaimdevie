@@ -76,7 +76,11 @@ class CommentForm(forms.ModelForm):
             "author_email": "Votre e-mail",
             "content": "Votre message",
         }
-        help_texts = {"author_email": "Il ne sera pas publié."}
+        help_texts = {
+            "author_email": (
+                "Facultatif, jamais publié. Il sert à vous prévenir quand on vous répond."
+            )
+        }
         widgets = {
             "author_name": forms.TextInput(attrs={"autocomplete": "name"}),
             "author_email": forms.EmailInput(attrs={"autocomplete": "email"}),

@@ -9,6 +9,7 @@ import math
 from django.utils import timezone
 
 from .models import Post
+from .statistiques import noter_etape, noter_partie_finie, visiteur_a_compter
 
 ESSAIS_AVANT_SOLUTION = 5
 DUREE_SESSION = 180 * 24 * 3600  # les étapes s'ouvrent au fil des épisodes, sur des semaines
@@ -76,6 +77,8 @@ class Partie:
         self.apercu = apercu  # animateur ou admin : toutes les étapes sont ouvertes, pour essayer
         self.etapes = list(parcours.etapes.select_related("lieu", "article"))
         self._suivis = request.session.get(CLE, {}).get(str(parcours.pk), {})
+        # Statistiques de l'admin : ni les animateurs, ni les robots.
+        self.compter = not apercu and visiteur_a_compter(request)
 
     def suivi(self, etape):
         vide = {"rates": 0, "indices": 0, "fin": "", "message": "", "point": None}
@@ -92,6 +95,18 @@ class Partie:
     def courante(self):
         """Première étape non terminée, ouverte ou non ; None si tout est fini."""
         return next((e for e in self.etapes if not self.suivi(e)["fin"]), None)
+
+    def _stat(self, etape, suivi, **increments):
+        """Compte un coup ; `suivi` est l'état de l'étape avant ce coup."""
+        if not self.compter:
+            return
+        if not suivi["rates"] and not suivi["indices"] and not suivi["fin"]:
+            increments["joueurs"] = 1  # premier coup du joueur sur cette étape
+        noter_etape(etape, **increments)
+
+    def _fin_de_partie(self):
+        if self.compter and self.etapes and self.courante is None:
+            noter_partie_finie(self.parcours, self.contexte()["total"])
 
     def ouverte(self, etape):
         if self.apercu:
@@ -111,25 +126,33 @@ class Partie:
         if point is None:
             suivi["message"] = "Choisissez d'abord un point sur la carte."
             return self._noter(etape, suivi)
+        avant = dict(suivi)
         metres = distance(*point, float(etape.lieu.latitude), float(etape.lieu.longitude))
         if metres <= etape.rayon:
             suivi.update(fin="trouve", message="", point=None)
+            self._stat(etape, avant, essais=1, trouvees=1)
         else:
+            piege = fausse_piste(etape, point)
             suivi.update(rates=suivi["rates"] + 1, point=list(point),
-                         message=fausse_piste(etape, point)
-                         or commentaire(metres, etape.ton_grave))
+                         message=piege or commentaire(metres, etape.ton_grave))
+            self._stat(etape, avant, essais=1, fausses_pistes=1 if piege else 0)
         self._noter(etape, suivi)
+        if suivi["fin"]:
+            self._fin_de_partie()
 
     def demander_indice(self, etape):
         suivi = self.suivi(etape)
         if suivi["indices"] < len(self.indices(etape)):
+            self._stat(etape, suivi, indices=1)
             suivi.update(indices=suivi["indices"] + 1, message="")
             self._noter(etape, suivi)
 
     def demander_solution(self, etape):
         if self.peut_voir_solution(etape):
+            self._stat(etape, self.suivi(etape), solutions=1)
             self._noter(etape, {**self.suivi(etape), "fin": "solution", "message": "",
                                 "point": None})
+            self._fin_de_partie()
 
     def recommencer(self):
         parties = self.request.session.get(CLE, {})

@@ -20,7 +20,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
-from core.models import Post
+from core.models import Parcours, Post
 from core.models_email import EmailSubscriber, NewsletterEnvoi
 from core.summarize import extrait_article, resumer_article
 
@@ -106,6 +106,9 @@ def construire_newsletter(articles, lien_desinscription_=None, date=None):
         "site_url": settings.SITE_URL,
         "logo_url": f"{settings.SITE_URL}/static/core/images/logo.png",
         "lien_desinscription": lien_desinscription_ or _absolue(reverse("email-unsubscribe")),
+        "carte_url": _absolue(reverse("carte")),
+        "jeux": [{"titre": j.titre, "url": _absolue(j.get_absolute_url())}
+                 for j in Parcours.objects.filter(publie=True)],
     }
     texte = render_to_string("emails/newsletter.txt", contexte)
     html = render_to_string("emails/newsletter.html", contexte)
