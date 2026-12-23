@@ -191,3 +191,17 @@ def test_la_newsletter_rappelle_la_carte(settings):
     Parcours.objects.create(titre="Cinq portes", slug="cinq", publie=True)
     _, texte, html = construire_newsletter([article])
     assert "« Cinq portes »" in texte and "https://unefaimdevie.fr/jeu/cinq/" in html
+
+
+# ------------------------------------------------------------------ accueil
+
+def test_derniers_commentaires_en_accueil(client):
+    article = _post()
+    brouillon = Post.objects.create(title="Brouillon", author=article.author,
+                                    category=cat("Mer"), body="<p>x</p>")
+    _commentaire(article, "Anne", "anne@exemple.fr")
+    _commentaire(article, "Bruno", status=Comment.Status.PENDING)
+    _commentaire(brouillon, "Chloé")
+    page = client.get("/").content.decode()
+    assert "Les derniers commentaires" in page and "Texte de Anne" in page
+    assert "Bruno" not in page and "Chloé" not in page and "anne@exemple.fr" not in page

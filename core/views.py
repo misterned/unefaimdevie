@@ -68,6 +68,11 @@ class HomeView(ListView):
         context["recent_posts"] = posts[:5]
         context["mosaic_posts"] = posts[5:9]
         context["preferes"] = articles_preferes()
+        context["derniers_commentaires"] = (
+            Comment.objects.filter(status=Comment.Status.APPROVED,
+                                   post__status=Post.Status.PUBLISHED)
+            .select_related("post", "author").order_by("-created_at")[:5]
+        )
         context["featured_ad"] = Advertisement.objects.filter(
             status=Advertisement.Status.APPROVED, featured=True
         ).first()

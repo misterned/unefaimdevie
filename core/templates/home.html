@@ -156,6 +156,28 @@
 {% endif %}
 <!-- ══ /LES PRÉFÉRÉS DES AFFAMÉS ══ -->
 
+<!-- ══ LES DERNIERS COMMENTAIRES ══ -->
+{% if derniers_commentaires %}
+<div class="lo-section-wrap lo-derniers-comm">
+  <div class="lo-section-header">
+    <span class="lo-section-header__label">Les derniers commentaires</span>
+    <div class="lo-section-header__rule"></div>
+  </div>
+  <ul class="lo-derniers-comm__liste">
+    {% for comment in derniers_commentaires %}
+    <li class="lo-derniers-comm__item">
+      <p class="lo-derniers-comm__texte">« {{ comment.content|truncatewords:30 }} »</p>
+      <p class="lo-derniers-comm__meta">
+        <strong>{{ comment.display_author }}</strong>, le {{ comment.created_at|date:"j F Y" }},
+        sur <a href="{{ comment.post.get_absolute_url }}#commentaire-{{ comment.pk }}">{{ comment.post.title }}</a>
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+<!-- ══ /LES DERNIERS COMMENTAIRES ══ -->
+
 <!-- ══ NOTIFICATION EMAIL EN BAS DE PAGE ══ -->
 <div class="lo-section-wrap" style="max-width:420px; margin:48px auto 0 auto; padding-bottom:32px;">
   <div style="background:var(--lo-cream); border-radius:12px; padding:28px 24px; box-shadow:0 2px 8px rgba(0,0,0,0.04); text-align:center;">
