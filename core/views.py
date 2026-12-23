@@ -6,18 +6,30 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponsePermanentRedirect
-from django.shortcuts import get_object_or_404, redirect
+from django.http import HttpResponse, HttpResponsePermanentRedirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
 from .alertes import alerter_nouveau_commentaire
+from .avis import email_du_jeton as avis_email_du_jeton
 from .discussions import fils_de_discussion
 from .forms import AdvertisementForm, CommentForm, PostForm
 from .lectures import articles_preferes, compter_lecture
 from .lieux import lieux_de_la_carte
-from .models import Advertisement, Categorie, Comment, Lieu, Parcours, Post, Rubrique
+from .models import (
+    Advertisement,
+    Categorie,
+    Comment,
+    Lieu,
+    Parcours,
+    Post,
+    RefusAvis,
+    Rubrique,
+)
 from .search import articles_lies, rechercher
 from .seo import contexte_accueil, contexte_article, url_absolue
 from .services import (
@@ -27,6 +39,7 @@ from .services import (
     user_is_admin,
     user_is_animateur,
 )
+from .statistiques import compter_clic_carte, compter_visite_carte
 
 
 class AnimateurRequiredMixin(UserPassesTestMixin):
@@ -176,6 +189,39 @@ class CarteView(TemplateView):
         if not context["lieux"]:
             context["page_robots"] = "noindex,follow"
         return context
+
+    def get(self, request, *args, **kwargs):
+        return compter_visite_carte(request, super().get(request, *args, **kwargs))
+
+
+# Envoyé par navigator.sendBeacon, sans jeton CSRF : la vue ne fait que compter.
+@method_decorator(csrf_exempt, name="dispatch")
+class CarteClicView(View):
+    """Clic sur un lien de la page Carte (statistiques de l'admin)."""
+
+    def post(self, request, *args, **kwargs):
+        compter_clic_carte(request)
+        return HttpResponse(status=204)
+
+
+@method_decorator(csrf_exempt, name="dispatch")  # le jeton signé tient lieu de protection
+class AvisArretView(View):
+    """Arrêt des avis de réponse, depuis le lien de l'email."""
+
+    def dispatch(self, request, *args, **kwargs):
+        self.email = avis_email_du_jeton(kwargs["jeton"])
+        if self.email is None:
+            return render(request, "avis_arret.html", {"invalide": True}, status=400)
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, *args, **kwargs):
+        return render(request, "avis_arret.html", {"email": self.email})
+
+    def post(self, request, *args, **kwargs):
+        RefusAvis.objects.get_or_create(email=self.email)
+        if request.POST.get("List-Unsubscribe") == "One-Click":
+            return HttpResponse("Avis arrêtés.")
+        return render(request, "avis_arret.html", {"email": self.email, "fait": True})
 
 
 class PostCreateView(AnimateurRequiredMixin, CreateView):

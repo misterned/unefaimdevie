@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Avis de réponse — Une faim de vie{% endblock %}
+{% block content %}
+<div class="lo-section-wrap" style="max-width:520px; margin:48px auto;">
+  {% if invalide %}
+    <h2 style="font-size:1.3em; margin-bottom:18px;">Lien invalide</h2>
+    <p>Ce lien est incomplet ou a été modifié. Écrivez-nous si vous ne voulez plus être prévenu des réponses : nous le ferons à la main.</p>
+  {% elif fait %}
+    <h2 style="font-size:1.3em; margin-bottom:18px;">C'est fait</h2>
+    <p>L'adresse <strong>{{ email }}</strong> ne sera plus prévenue des réponses à ses commentaires.</p>
+  {% else %}
+    <h2 style="font-size:1.3em; margin-bottom:18px;">Ne plus être prévenu des réponses</h2>
+    <p>Ne plus envoyer d'email à <strong>{{ email }}</strong> quand quelqu'un répond à ses commentaires ?</p>
+    <form method="post">
+      <button type="submit" class="lo-btn lo-btn--danger">Arrêter les avis</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
