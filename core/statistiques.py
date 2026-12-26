@@ -19,6 +19,8 @@ from .services import user_is_animateur
 logger = logging.getLogger(__name__)
 
 COOKIE_CARTE = "carte_vue"
+# Posé par la page Carte au moment du clic, lu à l'arrivée sur la page visée.
+COOKIE_CLIC = "carte_clic"
 # Pages vers lesquelles un clic depuis la carte est compté.
 CIBLES = {"post-detail", "post-detail-court", "jeu", "post-list"}
 
@@ -101,3 +103,29 @@ def compter_clic_carte(request):
     _ajouter(ClicCarteJour, {"jour": timezone.localdate(), "cible": cible, "origine": origine},
              nb=1)
     return True
+
+
+class ClicCarteMiddleware:
+    """
+    Compte le clic à l'arrivée sur la page visée, d'après le cookie posé par la page Carte.
+
+    Plus sûr qu'un envoi au moment du clic, que certains téléphones (navigateurs intégrés aux
+    applications, Safari) abandonnent quand la page change aussitôt.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        origine = request.COOKIES.get(COOKIE_CLIC)
+        if not origine or request.method != "GET" or response.status_code != 200:
+            return response  # une redirection garde le cookie pour la page finale
+        if origine not in ClicCarteJour.Origine.values:
+            origine = ClicCarteJour.Origine.AUTRE
+        cible = cible_valide(request.path)
+        if cible is not None and visiteur_a_compter(request):
+            _ajouter(ClicCarteJour,
+                     {"jour": timezone.localdate(), "cible": cible, "origine": origine}, nb=1)
+        response.delete_cookie(COOKIE_CLIC, samesite="Lax")
+        return response

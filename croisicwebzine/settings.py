@@ -136,6 +136,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # Clics venus de la page Carte (statistiques de l'admin)
+    'core.statistiques.ClicCarteMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     # Interdit l'affichage du site dans un cadre (iframe) d'un autre site (clickjacking)
     'django.middleware.clickjacking.XFrameOptionsMiddleware',

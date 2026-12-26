@@ -205,3 +205,19 @@ def test_derniers_commentaires_en_accueil(client):
     page = client.get("/").content.decode()
     assert "Les derniers commentaires" in page and "Texte de Anne" in page
     assert "Bruno" not in page and "Chloé" not in page and "anne@exemple.fr" not in page
+
+
+def test_clic_compte_a_l_arrivee_grace_au_cookie(visiteur, jeu):
+    article = _post()
+    visiteur.cookies["carte_clic"] = "carte"
+    # La redirection vers l'adresse complète garde le cookie : on compte la page finale.
+    assert visiteur.get(f"/post/{article.pk}/").status_code == 301
+    assert not ClicCarteJour.objects.exists()
+    reponse = visiteur.get(article.get_absolute_url())
+    assert ClicCarteJour.objects.get().cible == article.get_absolute_url()
+    assert reponse.cookies["carte_clic"]["max-age"] == 0
+    visiteur.get(article.get_absolute_url())  # cookie effacé : pas de second compte
+    assert ClicCarteJour.objects.get().nb == 1
+    visiteur.cookies["carte_clic"] = "nimportequoi"
+    visiteur.get("/jeu/essai/")
+    assert ClicCarteJour.objects.get(cible="/jeu/essai/").origine == "autre"
