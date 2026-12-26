@@ -5,7 +5,7 @@
 
 {% block extra_css %}<link rel="stylesheet" href="{% static 'core/css/carte.css' %}" />{% endblock %}
 {% block extra_js %}{% if lieux %}<script src="{% static 'core/js/carte.js' %}" defer></script>{% endif %}
-<script src="{% static 'core/js/carte-stats.js' %}" data-adresse="{% url 'carte-clic' %}" defer></script>{% endblock %}
+<script src="{% static 'core/js/carte-stats.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 <div class="lo-section-wrap" style="padding-bottom: 64px;">
